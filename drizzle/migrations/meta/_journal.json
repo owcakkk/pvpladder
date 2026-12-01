@@ -64,6 +64,13 @@
       "when": 1794229598412,
       "tag": "0008_discord_tier_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796159462047,
+      "tag": "0009_fix_first_admin_and_tier_history_rls",
+      "breakpoints": true
     }
   ]
 }
