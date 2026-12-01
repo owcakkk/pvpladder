@@ -20,12 +20,11 @@ describe("ladder configuration", () => {
   it("gives every Subtiers kit a placeholder icon until artwork is added", () => {
     expect(SUB_KITS.every((k) => k.icon || k.image)).toBe(true);
   });
-  it("shows uploaded artwork on every Subtiers kit except Diamond SMP", () => {
+  it("shows uploaded artwork on every Subtiers kit", () => {
     const withArtwork = SUB_KITS.filter((k) => k.image).map((k) => k.id).sort();
     expect(withArtwork).toEqual([
-      "bed", "bow", "creeper", "debuff", "diamondvanilla", "elytra", "manhunt", "ogv", "speed", "trident",
+      "bed", "bow", "creeper", "debuff", "diamondvanilla", "diasmp", "elytra", "manhunt", "ogv", "speed", "trident",
     ]);
-    expect(SUB_KITS.find((k) => k.id === "diasmp")?.image).toBeUndefined();
     for (const kit of SUB_KITS.filter((k) => k.image)) {
       expect(kit.image).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/sub-kit-[a-z-]+\.png$/);
     }

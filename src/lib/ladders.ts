@@ -3,6 +3,7 @@ import bedImg from "@/assets/sub-kit-bed.png.asset.json";
 import bowImg from "@/assets/sub-kit-bow.png.asset.json";
 import creeperImg from "@/assets/sub-kit-creeper.png.asset.json";
 import debuffImg from "@/assets/sub-kit-debuff.png.asset.json";
+import diasmpImg from "@/assets/sub-kit-diasmp.png.asset.json";
 import diamondvanillaImg from "@/assets/sub-kit-diamondvanilla.png.asset.json";
 import elytraImg from "@/assets/sub-kit-elytra.png.asset.json";
 import manhuntImg from "@/assets/sub-kit-manhunt.png.asset.json";
@@ -35,11 +36,10 @@ export type LadderConfig = {
   features: LadderFeatures;
 };
 
-// Uploaded artwork (`image`) for every Subtiers kit except Diamond SMP, which still
-// uses its placeholder icon until that artwork arrives.
+// Uploaded artwork (`image`) for every Subtiers kit.
 export const SUB_KITS: Kit[] = [
   { id: "speed", name: "Speed", image: speedImg.url, icon: Zap, tone: "text-gold" },
-  { id: "diasmp", name: "Diamond SMP", icon: Gem, tone: "text-region-other" },
+  { id: "diasmp", name: "Diamond SMP", image: diasmpImg.url, icon: Gem, tone: "text-region-other" },
   { id: "bow", name: "Bow", image: bowImg.url, icon: Target, tone: "text-region-na" },
   { id: "ogv", name: "OGV", image: ogvImg.url, icon: Swords, tone: "text-silver" },
   { id: "creeper", name: "Creeper", image: creeperImg.url, icon: Bomb, tone: "text-region-eu" },
