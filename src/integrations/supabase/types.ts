@@ -263,6 +263,39 @@ export type Database = {
         }
         Relationships: []
       }
+      sub_tier_sync_metadata: {
+        Row: {
+          discord_id: string | null
+          guild_id: string | null
+          kit: string
+          player_id: string
+          tester_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          discord_id?: string | null
+          guild_id?: string | null
+          kit: string
+          player_id: string
+          tester_id?: string | null
+        }
+        Update: {
+          discord_id?: string | null
+          guild_id?: string | null
+          kit?: string
+          player_id?: string
+          tester_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sub_tier_sync_metadata_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "sub_players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tier_history: {
         Row: {
           achieved_at: number
@@ -435,6 +468,7 @@ export type Database = {
         Returns: number
       }
       apply_discord_tier_sync: { Args: { payload: Json }; Returns: undefined }
+      apply_sub_tier_sync: { Args: { payload: Json }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
