@@ -1,4 +1,14 @@
 import { Anchor, BedDouble, Bomb, Crosshair, Diamond, FlaskConical, Gem, Swords, Target, Wind, Zap } from "lucide-react";
+import bedImg from "@/assets/sub-kit-bed.png.asset.json";
+import bowImg from "@/assets/sub-kit-bow.png.asset.json";
+import creeperImg from "@/assets/sub-kit-creeper.png.asset.json";
+import debuffImg from "@/assets/sub-kit-debuff.png.asset.json";
+import diamondvanillaImg from "@/assets/sub-kit-diamondvanilla.png.asset.json";
+import elytraImg from "@/assets/sub-kit-elytra.png.asset.json";
+import manhuntImg from "@/assets/sub-kit-manhunt.png.asset.json";
+import ogvImg from "@/assets/sub-kit-ogv.png.asset.json";
+import speedImg from "@/assets/sub-kit-speed.png.asset.json";
+import tridentImg from "@/assets/sub-kit-trident.png.asset.json";
 import { KITS, type Kit } from "./kits";
 
 export type LadderId = "pvp" | "sub";
@@ -23,19 +33,20 @@ export type LadderConfig = {
   features: LadderFeatures;
 };
 
-// Placeholder icons (Lucide) until the real kit artwork is uploaded: set `image` on a kit to use artwork.
+// Uploaded artwork (`image`) for every Subtiers kit except Diamond SMP, which still
+// uses its placeholder icon until that artwork arrives.
 export const SUB_KITS: Kit[] = [
-  { id: "speed", name: "Speed", icon: Zap, tone: "text-gold" },
+  { id: "speed", name: "Speed", image: speedImg.url, icon: Zap, tone: "text-gold" },
   { id: "diasmp", name: "Diamond SMP", icon: Gem, tone: "text-region-other" },
-  { id: "bow", name: "Bow", icon: Target, tone: "text-region-na" },
-  { id: "ogv", name: "OGV", icon: Swords, tone: "text-silver" },
-  { id: "creeper", name: "Creeper", icon: Bomb, tone: "text-region-eu" },
-  { id: "diamondvanilla", name: "Diamond Vanilla", icon: Diamond, tone: "text-primary" },
-  { id: "trident", name: "Trident", icon: Anchor, tone: "text-region-as" },
-  { id: "manhunt", name: "Manhunt", icon: Crosshair, tone: "text-destructive" },
-  { id: "debuff", name: "Debuff", icon: FlaskConical, tone: "text-bronze" },
-  { id: "bed", name: "Bed", icon: BedDouble, tone: "text-region-na" },
-  { id: "elytra", name: "Elytra", icon: Wind, tone: "text-muted-foreground" },
+  { id: "bow", name: "Bow", image: bowImg.url, icon: Target, tone: "text-region-na" },
+  { id: "ogv", name: "OGV", image: ogvImg.url, icon: Swords, tone: "text-silver" },
+  { id: "creeper", name: "Creeper", image: creeperImg.url, icon: Bomb, tone: "text-region-eu" },
+  { id: "diamondvanilla", name: "Diamond Vanilla", image: diamondvanillaImg.url, icon: Diamond, tone: "text-primary" },
+  { id: "trident", name: "Trident", image: tridentImg.url, icon: Anchor, tone: "text-region-as" },
+  { id: "manhunt", name: "Manhunt", image: manhuntImg.url, icon: Crosshair, tone: "text-destructive" },
+  { id: "debuff", name: "Debuff", image: debuffImg.url, icon: FlaskConical, tone: "text-bronze" },
+  { id: "bed", name: "Bed", image: bedImg.url, icon: BedDouble, tone: "text-region-na" },
+  { id: "elytra", name: "Elytra", image: elytraImg.url, icon: Wind, tone: "text-muted-foreground" },
 ];
 
 export const PVP_LADDER: LadderConfig = {
