@@ -24,6 +24,7 @@ export type Database = {
           source_id: string
           source_table: string
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string
           id?: string
@@ -58,6 +59,7 @@ export type Database = {
           updated_at: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           bonus_points?: number
           categories?: Json | null
@@ -103,6 +105,7 @@ export type Database = {
           username: string
           username_checked_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -121,6 +124,44 @@ export type Database = {
         }
         Relationships: []
       }
+      rank_snapshots: {
+        Row: {
+          id: number
+          ranks: NonNullable<Json>
+          taken_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: never
+          ranks: NonNullable<Json>
+          taken_at?: string
+        }
+        Update: {
+          id?: never
+          ranks?: NonNullable<Json>
+          taken_at?: string
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       staff_settings: {
         Row: {
           id: number
@@ -128,6 +169,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           id?: number
           password_hash: string
@@ -142,6 +184,121 @@ export type Database = {
         }
         Relationships: []
       }
+      sub_player_tiers: {
+        Row: {
+          bonus_points: number
+          categories: Json | null
+          kit: string
+          kit_name: string | null
+          player_id: string
+          tested_at: number | null
+          tier: string
+          tier_lp: number | null
+          total_lp: number | null
+          updated_at: string
+          username: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          bonus_points?: number
+          categories?: Json | null
+          kit: string
+          kit_name?: string | null
+          player_id: string
+          tested_at?: number | null
+          tier: string
+          tier_lp?: number | null
+          total_lp?: number | null
+          updated_at?: string
+          username?: string | null
+        }
+        Update: {
+          bonus_points?: number
+          categories?: Json | null
+          kit?: string
+          kit_name?: string | null
+          player_id?: string
+          tested_at?: number | null
+          tier?: string
+          tier_lp?: number | null
+          total_lp?: number | null
+          updated_at?: string
+          username?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sub_player_tiers_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "sub_players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sub_players: {
+        Row: {
+          created_at: string
+          id: string
+          mc_uuid: string | null
+          region: string
+          username: string
+          username_checked_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          mc_uuid?: string | null
+          region?: string
+          username: string
+          username_checked_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mc_uuid?: string | null
+          region?: string
+          username?: string
+          username_checked_at?: string | null
+        }
+        Relationships: []
+      }
+      tier_history: {
+        Row: {
+          achieved_at: number
+          id: number
+          kit: string
+          player_id: string
+          source: string
+          tier: string
+        }
+        ComputedFields: never
+        Insert: {
+          achieved_at: number
+          id?: never
+          kit: string
+          player_id: string
+          source?: string
+          tier: string
+        }
+        Update: {
+          achieved_at?: number
+          id?: never
+          kit?: string
+          player_id?: string
+          source?: string
+          tier?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tier_history_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tier_sync_metadata: {
         Row: {
           discord_id: string | null
@@ -150,6 +307,7 @@ export type Database = {
           player_id: string
           tester_id: string | null
         }
+        ComputedFields: never
         Insert: {
           discord_id?: string | null
           guild_id?: string | null
@@ -186,6 +344,7 @@ export type Database = {
           username_checked_at: string | null
           wins: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -232,6 +391,7 @@ export type Database = {
           kit: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -252,6 +412,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
