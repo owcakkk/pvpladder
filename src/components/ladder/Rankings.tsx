@@ -10,7 +10,7 @@ import { PVP_LADDER, type LadderConfig } from "@/lib/ladders";
 import { rankDelta, sortKit, sortOverall, type RankDelta } from "@/lib/ranking";
 import { RankChangeChip } from "./RankBadge";
 import {
-  OVERALL_ICON, avatarFallback, avatarUrl,
+  avatarFallback, avatarUrl,
   regionClass, tierBadgeClass, tierRingClass, kitPoints, isLowerTier,
   compareKitsByTier,
 } from "@/lib/kits";
@@ -35,7 +35,7 @@ function KitTabs({ kit }: { kit?: string | undefined }) {
   const ladder = useLadderConfig();
   const sub = ladder.id === "sub";
   const overall = <>
-    <KitIcon kit={{ id: "overall", name: "Overall", image: OVERALL_ICON, tone: "text-gold" }} className="h-6 w-6 text-gold" /> OVERALL
+    <KitIcon kit={{ id: "overall", name: "Overall", image: ladder.logo, tone: "text-primary" }} className="h-6 w-6 text-primary" /> OVERALL
   </>;
   const overallClass = `flex h-12 items-center gap-2 rounded-lg border px-4 font-display text-sm font-bold ${!kit ? "bg-accent shadow-glow" : "bg-row hover:bg-accent"}`;
   return (

@@ -9,7 +9,8 @@ import manhuntImg from "@/assets/sub-kit-manhunt.png.asset.json";
 import ogvImg from "@/assets/sub-kit-ogv.png.asset.json";
 import speedImg from "@/assets/sub-kit-speed.png.asset.json";
 import tridentImg from "@/assets/sub-kit-trident.png.asset.json";
-import { KITS, type Kit } from "./kits";
+import subtiersLogo from "@/assets/subtiers-ladder-logo.png.asset.json";
+import { KITS, OVERALL_ICON, type Kit } from "./kits";
 
 export type LadderId = "pvp" | "sub";
 
@@ -28,6 +29,7 @@ export type LadderFeatures = {
 export type LadderConfig = {
   id: LadderId;
   name: string;          // shown in the header
+  logo: string;          // shared by the header and Overall tab
   kits: Kit[];
   basePath: "" | "/sub"; // URL prefix of this ladder
   features: LadderFeatures;
@@ -52,6 +54,7 @@ export const SUB_KITS: Kit[] = [
 export const PVP_LADDER: LadderConfig = {
   id: "pvp",
   name: "PvP Ladder",
+  logo: OVERALL_ICON,
   kits: KITS,
   basePath: "",
   features: { profiles: true, compare: true, stats: true, tournaments: true, staff: true, rankArrows: true, recentResults: true },
@@ -60,6 +63,7 @@ export const PVP_LADDER: LadderConfig = {
 export const SUB_LADDER: LadderConfig = {
   id: "sub",
   name: "Subtiers Ladder",
+  logo: subtiersLogo.url,
   kits: SUB_KITS,
   basePath: "/sub",
   features: { profiles: false, compare: false, stats: false, tournaments: false, staff: true, rankArrows: false, recentResults: false },

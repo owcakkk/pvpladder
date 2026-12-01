@@ -2,7 +2,6 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ChevronDown, Lock, Trophy } from "lucide-react";
-import ladderImg from "@/assets/overall-ladder-big.png.asset.json";
 import { tournamentsQuery } from "@/lib/tournaments";
 import { subAccessQuery } from "@/lib/ladder";
 import { useLadderConfig } from "@/lib/ladder-context";
@@ -36,7 +35,7 @@ export function Header() {
   const { data: tournaments = [] } = useQuery({ ...tournamentsQuery, enabled: ladder.features.tournaments });
   const logo = (
     <>
-      <img src={ladderImg.url} alt="" className="h-10 w-10 shrink-0 object-contain" />
+      <img src={ladder.logo} alt="" className="h-10 w-10 shrink-0 object-contain" />
       <span className="font-display text-lg font-bold text-foreground">{ladder.name}</span>
     </>
   );

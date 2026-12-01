@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 - Kit list, tier points and title thresholds live in `src/lib/kits.ts`; change them there only so rankings and admin stay in sync.
+- Keep each ladder's brand artwork in its LadderConfig.logo; the header and Overall tab share it so ladder branding stays isolated and consistent.
 - Staff access is a shared password (STAFF_PASSWORD) stored in an encrypted session cookie; all ladder writes go through server functions in `src/lib/staff.functions.ts` that check that session, since the browser has no write access.
 - Scheduled username-only updates use the managed cron-authenticated Minecraft refresh route and official UUID lookups; update existing player rows in place, never merge accounts or change IDs/scores, to preserve identity when names change. The oldest-first bounded queue retries failures and preserves conflicting names.
 - Username audit history is recorded atomically by database triggers on same-UUID renames and read only through the staff-session-gated server function; the staff view joins current ladder tiers/LP by stable identity, never by username.
