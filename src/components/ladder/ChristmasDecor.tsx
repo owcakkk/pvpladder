@@ -10,7 +10,7 @@ const FLAKES = Array.from({ length: 24 }, (_, i) => ({
 const BULBS = [
   "bg-christmas-red shadow-christmas-red",
   "bg-christmas-gold shadow-christmas-gold",
-  "bg-christmas-pine shadow-christmas-pine",
+  "bg-christmas-berry shadow-christmas-berry",
   "bg-christmas-frost shadow-christmas-frost",
 ];
 
