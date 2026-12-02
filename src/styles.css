@@ -155,11 +155,42 @@
   animation: christmas-twinkle 2.6s ease-in-out infinite;
 }
 
+@keyframes christmas-sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes christmas-sparkle {
+  0%, 100% { opacity: 0.12; transform: scale(0.65) rotate(0deg); }
+  50% { opacity: 0.95; transform: scale(1.15) rotate(45deg); }
+}
+
+@keyframes christmas-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.christmas-ornament {
+  transform-origin: top center;
+  animation: christmas-sway 4.6s ease-in-out infinite;
+}
+
+.christmas-sparkle {
+  animation: christmas-sparkle 3.6s ease-in-out infinite;
+}
+
+.christmas-glyph-spin {
+  animation: christmas-spin 14s linear infinite;
+}
+
+@utility bg-christmas-frost-soft { background-color: color-mix(in oklab, var(--christmas-frost) 32%, transparent); }
+@utility bg-christmas-frost-drift { background-color: color-mix(in oklab, var(--christmas-frost) 12%, transparent); }
+@utility bg-christmas-frame { background-color: color-mix(in oklab, var(--christmas-frost) 9%, transparent); }
 @utility shadow-christmas-red { box-shadow: 0 0 8px 1px color-mix(in oklab, var(--christmas-red) 75%, transparent); }
 @utility shadow-christmas-gold { box-shadow: 0 0 8px 1px color-mix(in oklab, var(--christmas-gold) 75%, transparent); }
 @utility shadow-christmas-berry { box-shadow: 0 0 8px 1px color-mix(in oklab, var(--christmas-berry) 75%, transparent); }
 @utility shadow-christmas-frost { box-shadow: 0 0 8px 1px color-mix(in oklab, var(--christmas-frost) 70%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
-  .christmas-flake, .christmas-bulb { animation: none; }
+  .christmas-flake, .christmas-bulb, .christmas-ornament, .christmas-sparkle, .christmas-glyph-spin { animation: none; }
 }

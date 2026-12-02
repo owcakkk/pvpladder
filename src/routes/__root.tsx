@@ -14,7 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "sonner";
 import { isChristmasThemeActive } from "../lib/seasonal";
-import { ChristmasSnowfall } from "../components/ladder/ChristmasDecor";
+import { ChristmasScene, ChristmasSnowdrift, ChristmasSnowfall } from "../components/ladder/ChristmasDecor";
 
 function NotFoundComponent() {
   return (
@@ -124,9 +124,17 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {christmas && <ChristmasSnowfall />}
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      {christmas && (
+        <>
+          <ChristmasSnowfall />
+          <ChristmasScene />
+        </>
+      )}
+      <div className={christmas ? "relative pb-28" : "relative"}>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+        {christmas && <ChristmasSnowdrift />}
+      </div>
       <Toaster theme="dark" />
     </QueryClientProvider>
   );
