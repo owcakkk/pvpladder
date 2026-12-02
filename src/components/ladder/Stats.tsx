@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Header } from "./Header";
 import { KitIcon } from "./KitIcon";
 import { Avatar } from "./Rankings";
@@ -25,7 +25,7 @@ function SummaryCard({ label, value, hint }: { label: string; value: string | nu
 }
 
 export function Stats() {
-  const { data: players = [], isLoading, error } = useQuery(ladderQuery);
+  const { data: players } = useSuspenseQuery(ladderQuery);
   const { byKit, kitTotals, tierTotals } = tierDistribution(players);
   const regions = regionCounts(players);
   const rankedPlayers = players.filter((p) => Object.keys(p.tiers).length > 0).length;
@@ -39,11 +39,8 @@ export function Stats() {
       <Header />
       <main className="mx-auto mt-8 max-w-6xl space-y-6">
         <h1 className="font-display text-2xl font-black">Statistics</h1>
-        {isLoading && <p className="py-10 text-center text-muted-foreground">Loading statistics…</p>}
-        {error && <p className="py-10 text-center text-destructive">Couldn't load statistics.</p>}
 
-        {!isLoading && !error && (<>
-          <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <SummaryCard label="Players" value={players.length} hint={`${rankedPlayers} with at least one tier`} />
             <SummaryCard label="Kit entries" value={entries} hint="Tiers assigned across all kits" />
             <SummaryCard label="Busiest kit" value={busiestKit.name} hint={`${kitTotals[busiestKit.id] ?? 0} players`} />
