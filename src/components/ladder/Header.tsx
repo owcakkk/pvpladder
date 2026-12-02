@@ -7,6 +7,8 @@ import { subAccessQuery } from "@/lib/ladder";
 import { useLadderConfig } from "@/lib/ladder-context";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { isChristmasThemeActive } from "@/lib/seasonal";
+import { ChristmasHeaderLights } from "./ChristmasDecor";
 
 // Pill switch between the two ladders: Tiers (PvP Ladder) and Subtiers.
 function LadderSwitch() {
@@ -40,8 +42,10 @@ export function Header() {
     </>
   );
   const link = "text-muted-foreground hover:text-foreground";
+  const christmas = isChristmasThemeActive();
   return (
-    <header className="mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-between gap-4 rounded-xl border bg-panel px-4 py-4 sm:px-6">
+    <header className="relative mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-between gap-4 rounded-xl border bg-panel px-4 py-4 sm:px-6">
+      {christmas && <ChristmasHeaderLights />}
       <div className="flex flex-wrap items-center gap-4">
         {sub
           ? <Link to="/sub" className="flex items-center gap-3 text-primary">{logo}</Link>

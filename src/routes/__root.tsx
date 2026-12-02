@@ -13,6 +13,8 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "sonner";
+import { isChristmasThemeActive } from "../lib/seasonal";
+import { ChristmasSnowfall } from "../components/ladder/ChristmasDecor";
 
 function NotFoundComponent() {
   return (
@@ -102,8 +104,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const christmas = isChristmasThemeActive();
   return (
-    <html lang="en">
+    <html lang="en" className={christmas ? "theme-christmas" : undefined}>
       <head>
         <HeadContent />
       </head>
@@ -117,9 +120,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const christmas = isChristmasThemeActive();
 
   return (
     <QueryClientProvider client={queryClient}>
+      {christmas && <ChristmasSnowfall />}
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <Toaster theme="dark" />

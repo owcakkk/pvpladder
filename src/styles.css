@@ -42,6 +42,10 @@
   --color-region-na: var(--region-na);
   --color-region-as: var(--region-as);
   --color-region-other: var(--region-other);
+  --color-christmas-red: var(--christmas-red);
+  --color-christmas-pine: var(--christmas-pine);
+  --color-christmas-gold: var(--christmas-gold);
+  --color-christmas-frost: var(--christmas-frost);
 }
 
 :root {
@@ -81,6 +85,10 @@
   --gradient-bronze: linear-gradient(110deg, oklch(0.66 0.14 50), oklch(0.5 0.12 45));
   --gradient-plain: linear-gradient(110deg, oklch(0.26 0.025 255), oklch(0.22 0.022 255));
   --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--primary) 50%, transparent), 0 8px 24px -8px color-mix(in oklab, var(--primary) 60%, transparent);
+  --christmas-red: oklch(0.6 0.22 25);
+  --christmas-pine: oklch(0.58 0.16 150);
+  --christmas-gold: oklch(0.84 0.16 85);
+  --christmas-frost: oklch(0.96 0.02 220);
 }
 
 @layer base {
@@ -106,4 +114,52 @@
   --primary-foreground: oklch(0.17 0.02 255);
   --ring: #54b8fc;
   --shadow-glow: 0 0 0 1px color-mix(in oklab, #54b8fc 50%, transparent), 0 8px 24px -8px color-mix(in oklab, #54b8fc 60%, transparent);
+}
+
+/* Christmas seasonal theme (active until 2027-01-01 UTC). */
+.theme-christmas {
+  --background: oklch(0.155 0.024 195);
+  --panel: oklch(0.185 0.026 185);
+  --card: oklch(0.195 0.026 185);
+  --popover: oklch(0.2 0.026 185);
+  --row: oklch(0.215 0.028 180);
+  --accent: oklch(0.27 0.038 175);
+  --border: oklch(0.31 0.04 170);
+  --input: oklch(0.31 0.04 170);
+  --gradient-plain: linear-gradient(110deg, oklch(0.25 0.035 175), oklch(0.21 0.028 185));
+}
+
+.theme-christmas body {
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% 0%, color-mix(in oklab, var(--christmas-pine) 18%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 35% at 100% 0%, color-mix(in oklab, var(--christmas-red) 12%, transparent), transparent 65%);
+}
+
+@keyframes christmas-fall {
+  0% { transform: translate3d(0, -10px, 0); }
+  50% { transform: translate3d(14px, 50vh, 0); }
+  100% { transform: translate3d(-10px, 105vh, 0); }
+}
+
+@keyframes christmas-twinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+.christmas-flake {
+  animation: christmas-fall linear infinite;
+  will-change: transform;
+}
+
+.christmas-bulb {
+  animation: christmas-twinkle 2.6s ease-in-out infinite;
+}
+
+@utility shadow-christmas-red { box-shadow: 0 0 8px 1px color-mix(in oklab, var(--christmas-red) 75%, transparent); }
+@utility shadow-christmas-gold { box-shadow: 0 0 8px 1px color-mix(in oklab, var(--christmas-gold) 75%, transparent); }
+@utility shadow-christmas-pine { box-shadow: 0 0 8px 1px color-mix(in oklab, var(--christmas-pine) 75%, transparent); }
+@utility shadow-christmas-frost { box-shadow: 0 0 8px 1px color-mix(in oklab, var(--christmas-frost) 70%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-flake, .christmas-bulb { animation: none; }
 }
