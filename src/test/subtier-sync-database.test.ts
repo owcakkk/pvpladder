@@ -13,6 +13,7 @@ beforeAll(async () => {
   await db.exec("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;");
   await db.exec(readFileSync("docs/sql/subtiers_setup.sql", "utf8"));
   await db.exec(readFileSync("docs/sql/subtiers_bot_sync.sql", "utf8"));
+  await db.exec(readFileSync("docs/sql/subtiers_step4.sql", "utf8"));
 }, 30000);
 afterAll(async () => { await db?.close(); });
 
@@ -51,5 +52,19 @@ describe("Subtiers bot sync (database)", () => {
     }
     const fn = await db.query<{ allowed: boolean }>("SELECT has_function_privilege('anon','apply_sub_tier_sync(jsonb)','EXECUTE') AS allowed");
     expect(fn.rows[0]?.allowed).toBe(false);
+  });
+  it("creates history and snapshot tables that are closed to the public", async () => {
+    for (const table of ["sub_tier_history", "sub_rank_snapshots"]) {
+      const grants = await db.query<{ read: boolean; write: boolean; server: boolean }>(
+        `SELECT has_table_privilege('anon','${table}','SELECT') AS read, has_table_privilege('anon','${table}','INSERT') AS write, has_table_privilege('service_role','${table}','INSERT') AS server`);
+      expect(grants.rows[0]).toEqual({ read: false, write: false, server: true });
+    }
+  });
+  it("never records the same result twice", async () => {
+    const player = (await db.query<{ id: string }>("SELECT id FROM sub_players LIMIT 1")).rows[0]!.id;
+    await db.query("INSERT INTO sub_tier_history(player_id,kit,tier,achieved_at) VALUES($1,'speed','LT3',5)", [player]);
+    await expect(db.query("INSERT INTO sub_tier_history(player_id,kit,tier,achieved_at) VALUES($1,'speed','LT3',5)", [player])).rejects.toThrow();
+    await db.query("INSERT INTO sub_tier_history(player_id,kit,tier,achieved_at) VALUES($1,'speed','LT3',5) ON CONFLICT DO NOTHING", [player]);
+    expect((await db.query("SELECT id FROM sub_tier_history WHERE achieved_at = 5")).rows).toHaveLength(1);
   });
 });

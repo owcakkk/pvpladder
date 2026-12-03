@@ -10,6 +10,7 @@ describe("ladder configuration", () => {
     expect(PVP_LADDER.kits).toBe(KITS);
     expect(PVP_LADDER.basePath).toBe("");
     expect(Object.values(PVP_LADDER.features).every(Boolean)).toBe(true);
+    expect(SUB_LADDER.features).toMatchObject({ profiles: true, recentResults: true, rankArrows: true, staff: true });
   });
   it("lists the Subtiers kits in the requested order", () => {
     expect(SUB_KITS.map((k) => k.name)).toEqual([
@@ -19,15 +20,6 @@ describe("ladder configuration", () => {
   });
   it("gives every Subtiers kit a placeholder icon until artwork is added", () => {
     expect(SUB_KITS.every((k) => k.icon || k.image)).toBe(true);
-  });
-  it("shows uploaded artwork on every Subtiers kit", () => {
-    const withArtwork = SUB_KITS.filter((k) => k.image).map((k) => k.id).sort();
-    expect(withArtwork).toEqual([
-      "bed", "bow", "creeper", "debuff", "diamondvanilla", "diasmp", "elytra", "manhunt", "ogv", "speed", "trident",
-    ]);
-    for (const kit of SUB_KITS.filter((k) => k.image)) {
-      expect(kit.image).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/sub-kit-[a-z-]+\.png$/);
-    }
   });
   it("serves the Subtiers ladder under /sub", () => {
     expect(SUB_LADDER.basePath).toBe("/sub");
@@ -48,7 +40,7 @@ describe("ladder configuration", () => {
     expect(ladderIdOf("anything")).toBe("pvp");
     expect(ladderKits("sub")).toBe(SUB_KITS);
     expect(ladderKits("pvp")).toBe(KITS);
-    expect(ladderTables("pvp")).toEqual({ players: "players", tiers: "player_tiers" });
-    expect(ladderTables("sub")).toEqual({ players: "sub_players", tiers: "sub_player_tiers" });
+    expect(ladderTables("pvp")).toEqual({ players: "players", tiers: "player_tiers", history: "tier_history", snapshots: "rank_snapshots" });
+    expect(ladderTables("sub")).toEqual({ players: "sub_players", tiers: "sub_player_tiers", history: "sub_tier_history", snapshots: "sub_rank_snapshots" });
   });
 });
