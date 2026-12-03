@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { useSession } from "@tanstack/react-start/server";
 import { createHash, pbkdf2Sync, randomBytes, timingSafeEqual } from "node:crypto";
 import { DEFENCE_POINTS, KITS, REGIONS, TIERS, isLowerTier, tierForLP, validateTierLP } from "./kits";
+import type { Json } from "@/integrations/supabase/types";
 import type { PlayerRow, TierRow } from "./ladder-build";
 import { isSubLadderLocked, ladderIdOf, ladderKits, ladderTables, type LadderId } from "./ladders";
 
@@ -79,6 +80,47 @@ export const getSubLadderRows = createServerFn({ method: "GET" }).handler(async 
   ]);
   if (players.error || tiers.error) throw new Error("Couldn't load the Subtiers ladder");
   return { players: (players.data ?? []) as PlayerRow[], tiers: (tiers.data ?? []) as TierRow[] };
+});
+
+// Shared check for every Subtiers data function: staff always, everyone else only when unlocked.
+async function subDbOrThrow() {
+  const staffDb = await isStaff();
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  if (!staffDb && (await readSubLadderLocked(supabaseAdmin))) throw new Error("The Subtiers ladder is locked");
+  return supabaseAdmin;
+}
+
+type HistoryOut = { tier: string; achieved_at: number; source: string };
+
+export const subTierHistory = createServerFn({ method: "POST" })
+  .inputValidator((d: { playerId: string; kit: string }) => {
+    if (!ladderKits("sub").some((k) => k.id === d.kit)) throw new Error("Invalid kit");
+    return { playerId: String(d.playerId), kit: d.kit };
+  })
+  .handler(async ({ data }) => {
+    const db = await subDbOrThrow();
+    const { data: rows, error } = await loose(db).from("sub_tier_history").select("tier, achieved_at, source")
+      .eq("player_id", data.playerId).eq("kit", data.kit).order("achieved_at", { ascending: true });
+    if (error) return [] as HistoryOut[];
+    return (rows ?? []) as HistoryOut[];
+  });
+
+export const subRecentHistory = createServerFn({ method: "GET" }).handler(async () => {
+  const db = await subDbOrThrow();
+  const { data: rows, error } = await loose(db).from("sub_tier_history").select("player_id, kit, tier, achieved_at, source")
+    .order("achieved_at", { ascending: false }).limit(400);
+  if (error) return [] as Array<HistoryOut & { player_id: string; kit: string }>;
+  return (rows ?? []) as Array<HistoryOut & { player_id: string; kit: string }>;
+});
+
+// Ranks from the newest Subtiers snapshot that is at least ~20 hours old (for the rank arrows).
+export const subRankBaseline = createServerFn({ method: "GET" }).handler(async () => {
+  const db = await subDbOrThrow();
+  const cutoff = new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString();
+  const { data, error } = await loose(db).from("sub_rank_snapshots").select("ranks")
+    .lte("taken_at", cutoff).order("taken_at", { ascending: false }).limit(1);
+  if (error) return null;
+  return (data?.[0]?.ranks ?? null) as Json | null;
 });
 
 export const recentUsernameChanges = createServerFn({ method: "GET" }).handler(async () => {
@@ -193,9 +235,9 @@ export const setTier = createServerFn({ method: "POST" })
       ? await loose(db).from(ladderTables(data.ladder).tiers).delete().eq("player_id", data.playerId).eq("kit", data.kit)
       : await loose(db).from(ladderTables(data.ladder).tiers).upsert({ player_id: data.playerId, kit: data.kit, tier: data.tier, tier_lp: data.tierLP, total_lp: null, categories: null, tested_at: null, updated_at: new Date().toISOString() });
     if (error) throw new Error("Couldn't save tier");
-    if (data.ladder === "pvp" && data.tier !== "" && previous?.tier !== data.tier) {
+    if (data.tier !== "" && previous?.tier !== data.tier) {
       const { recordTierHistory } = await import("./tier-history.server");
-      await recordTierHistory(db, [{ player_id: data.playerId, kit: data.kit, tier: data.tier, achieved_at: Date.now(), source: "staff" }]);
+      await recordTierHistory(db, [{ player_id: data.playerId, kit: data.kit, tier: data.tier, achieved_at: Date.now(), source: "staff" }], ladderTables(data.ladder).history);
     }
     return { ok: true };
   });
@@ -228,9 +270,9 @@ export const setCategoryPoints = createServerFn({ method: "POST" })
       .update({ categories: data.categories, total_lp: data.total, tier_lp: data.total, tier, tested_at: row.tested_at ?? Date.now(), updated_at: new Date().toISOString() })
       .eq("player_id", data.playerId).eq("kit", data.kit);
     if (error) throw new Error("Couldn't save category LP");
-    if (data.ladder === "pvp" && row.tier !== tier) {
+    if (row.tier !== tier) {
       const { recordTierHistory } = await import("./tier-history.server");
-      await recordTierHistory(db, [{ player_id: data.playerId, kit: data.kit, tier, achieved_at: Date.now(), source: "staff" }]);
+      await recordTierHistory(db, [{ player_id: data.playerId, kit: data.kit, tier, achieved_at: Date.now(), source: "staff" }], ladderTables(data.ladder).history);
     }
     return { total: data.total, tier };
   });

@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { buildLadderPlayers, type LadderPlayer } from "./ladder-build";
-import { getSubLadderRows, subAccess } from "./staff.functions";
+import { getSubLadderRows, subAccess, subRankBaseline } from "./staff.functions";
 import { parseRankMaps, type RankMaps } from "./ranking";
 import type { LadderConfig } from "./ladders";
 export { computePoints } from "./kits";
@@ -55,3 +55,14 @@ export const rankBaselineQuery = queryOptions({
     } catch { return null; }
   },
 });
+
+// Subtiers rank baseline, fetched through the server (which checks the lock).
+export const subRankBaselineQuery = queryOptions({
+  queryKey: ["rank-baseline", "sub"],
+  staleTime: 5 * 60 * 1000,
+  queryFn: async (): Promise<RankMaps | null> => {
+    try { return parseRankMaps(await subRankBaseline()); } catch { return null; }
+  },
+});
+
+export const rankBaselineQueryOf = (ladder: LadderConfig) => (ladder.id === "sub" ? subRankBaselineQuery : rankBaselineQuery);

@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
 const TABLES = ["players", "tournament_players"] as const;
-type PlayerTable = (typeof TABLES)[number];
+type PlayerTable = string;
 type AccountRow = { id: string; username: string; mc_uuid: string | null; username_checked_at: string | null };
 const BATCH_SIZE = 24;
 
@@ -47,20 +47,22 @@ export async function officialMcName(uuid: string, request: typeof fetch = fetch
 
 // Only called after the scheduled caller is authenticated. Never rewrite UUIDs,
 // player IDs, tiers, tier LP, bonus points, or tournament results.
-export async function refreshMcUsernames(db: SupabaseClient<Database>, request: typeof fetch = fetch) {
+// `tables` lists the account tables to refresh: the PvP ladder by default, or e.g. ["sub_players"] for Subtiers.
+export async function refreshMcUsernames(db: SupabaseClient<Database>, request: typeof fetch = fetch, tables: readonly string[] = TABLES) {
+  const loose = db as unknown as { from: (table: string) => any };
   const started = Date.now();
   const checkedAt = new Date(started).toISOString();
   const dueBefore = new Date(started - 60 * 60 * 1000).toISOString();
   const groups = new Map<string, Array<{ table: PlayerTable; row: AccountRow }>>();
   const candidates: Array<{ table: PlayerTable; row: AccountRow }> = [];
-  for (const table of TABLES) {
-    const { data, error } = await db.from(table)
+  for (const table of tables) {
+    const { data, error } = await loose.from(table)
       .select("id, username, mc_uuid, username_checked_at").not("mc_uuid", "is", null)
       .or(`username_checked_at.is.null,username_checked_at.lte.${dueBefore}`)
       .order("username_checked_at", { ascending: true, nullsFirst: true }).order("id")
       .limit(BATCH_SIZE);
     if (error) throw new Error(`Couldn't read username queue: ${error.message}`);
-    for (const row of data ?? []) candidates.push({ table, row });
+    for (const row of (data ?? []) as AccountRow[]) candidates.push({ table, row });
   }
   candidates.sort((a, b) => (a.row.username_checked_at ?? "").localeCompare(b.row.username_checked_at ?? ""));
   for (const candidate of candidates) {
@@ -84,11 +86,11 @@ export async function refreshMcUsernames(db: SupabaseClient<Database>, request: 
       summary.checked++;
       if (!name) summary.failed++;
       for (const { table, row } of rows) {
-        const { error: checkError } = await db.from(table).update({ username_checked_at: checkedAt })
+        const { error: checkError } = await loose.from(table).update({ username_checked_at: checkedAt })
           .eq("id", row.id).eq("mc_uuid", row.mc_uuid ?? "");
         if (checkError) throw new Error(`Couldn't save username check: ${checkError.message}`);
         if (!name || name === row.username) continue;
-        const { error } = await db.from(table).update({ username: name })
+        const { error } = await loose.from(table).update({ username: name })
           .eq("id", row.id).eq("mc_uuid", row.mc_uuid ?? "");
         if (error?.code === "23505") {
           summary.conflicts++;

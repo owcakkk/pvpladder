@@ -80,10 +80,9 @@ export async function handleTierSync(request: Request, secret: string | undefine
       } catch (renameFailure) { console.warn("Tier sync: rename failed", renameFailure); }
     }
     // Keep a history of every synced result for the Tier Journey chart (never fails the sync).
-    // Subtiers has no history table yet.
-    if (ladder === "pvp") try {
-      const { data: fresh } = await db.from("players").select("id, username");
-      const idByName = new Map((fresh ?? []).map((row) => [row.username.toLowerCase(), row.id]));
+    try {
+      const { data: fresh } = await looseDb.from(tables.players).select("id, username");
+      const idByName = new Map(((fresh ?? []) as Array<{ id: string; username: string }>).map((row) => [row.username.toLowerCase(), row.id]));
       const wanted = new Set<string>();
       for (const player of payload) {
         const id = idByName.get(player.username.toLowerCase());
@@ -91,10 +90,10 @@ export async function handleTierSync(request: Request, secret: string | undefine
       }
       const ids = [...new Set([...wanted].map((key) => key.split(":")[0]!))];
       if (ids.length > 0) {
-        const { data: rows } = await db.from("player_tiers").select("player_id, kit, tier, tested_at").in("player_id", ids);
-        await recordTierHistory(db, (rows ?? [])
+        const { data: rows } = await looseDb.from(tables.tiers).select("player_id, kit, tier, tested_at").in("player_id", ids);
+        await recordTierHistory(db, ((rows ?? []) as Array<{ player_id: string; kit: string; tier: string; tested_at: number | null }>)
           .filter((row) => row.tested_at != null && wanted.has(`${row.player_id}:${row.kit}`))
-          .map((row) => ({ player_id: row.player_id, kit: row.kit, tier: row.tier, achieved_at: row.tested_at as number, source: "bot" as const })));
+          .map((row) => ({ player_id: row.player_id, kit: row.kit, tier: row.tier, achieved_at: row.tested_at as number, source: "bot" as const })), tables.history);
       }
     } catch (historyError) { console.warn("Tier sync: history step failed", historyError); }
     return Response.json({ ok: true });

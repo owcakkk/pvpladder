@@ -22,11 +22,11 @@ export function sortOverall(players: LadderPlayer[]): LadderPlayer[] {
 
 export type RankMaps = { overall: Record<string, number>; kits: Record<string, Record<string, number>> };
 
-export function rankMaps(players: LadderPlayer[]): RankMaps {
+export function rankMaps(players: LadderPlayer[], kitList: ReadonlyArray<{ id: string }> = KITS): RankMaps {
   const overall: Record<string, number> = {};
   sortOverall(players).forEach((p, i) => { overall[p.id] = i + 1; });
   const kits: Record<string, Record<string, number>> = {};
-  for (const kit of KITS) {
+  for (const kit of kitList) {
     const map: Record<string, number> = {};
     sortKit(players, kit.id).forEach((p, i) => { map[p.id] = i + 1; });
     kits[kit.id] = map;
