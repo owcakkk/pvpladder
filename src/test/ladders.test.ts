@@ -3,6 +3,8 @@ import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 import { KITS } from "@/lib/kits";
+import pvpLogo from "@/assets/pvp-ladder-logo.png.asset.json";
+import subLogo from "@/assets/subtiers-ladder-mark.png.asset.json";
 import { PVP_LADDER, SUB_KITS, SUB_LADDER, isSubLadderLocked, ladderIdOf, ladderKits, ladderTables } from "@/lib/ladders";
 import { routeTree } from "@/routeTree.gen";
 
@@ -46,5 +48,10 @@ describe("ladder configuration", () => {
     expect(ladderKits("pvp")).toBe(KITS);
     expect(ladderTables("pvp")).toEqual({ players: "players", tiers: "player_tiers", history: "tier_history", snapshots: "rank_snapshots" });
     expect(ladderTables("sub")).toEqual({ players: "sub_players", tiers: "sub_player_tiers", history: "sub_tier_history", snapshots: "sub_rank_snapshots" });
+  });
+  it("gives each ladder its own brand mark", () => {
+    expect(PVP_LADDER.logo).toBe(pvpLogo.url);
+    expect(SUB_LADDER.logo).toBe(subLogo.url);
+    expect(PVP_LADDER.logo).not.toBe(SUB_LADDER.logo);
   });
 });

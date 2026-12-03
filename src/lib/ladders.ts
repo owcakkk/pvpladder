@@ -1,4 +1,6 @@
 import { KITS, type Kit } from "./kits";
+import pvpLogo from "@/assets/pvp-ladder-logo.png.asset.json";
+import subLogo from "@/assets/subtiers-ladder-mark.png.asset.json";
 
 export type LadderId = "pvp" | "sub";
 
@@ -17,6 +19,7 @@ export type LadderFeatures = {
 export type LadderConfig = {
   id: LadderId;
   name: string;          // shown in the header
+  logo: string;          // brand mark, shared by the header and the Overall tab
   kits: Kit[];
   basePath: "" | "/sub"; // URL prefix of this ladder
   features: LadderFeatures;
@@ -41,6 +44,7 @@ export const SUB_KITS: Kit[] = [
 export const PVP_LADDER: LadderConfig = {
   id: "pvp",
   name: "PvP Ladder",
+  logo: pvpLogo.url,
   kits: KITS,
   basePath: "",
   features: { profiles: true, compare: true, stats: true, tournaments: true, staff: true, rankArrows: true, recentResults: true },
@@ -49,6 +53,7 @@ export const PVP_LADDER: LadderConfig = {
 export const SUB_LADDER: LadderConfig = {
   id: "sub",
   name: "Subtiers Ladder",
+  logo: subLogo.url,
   kits: SUB_KITS,
   basePath: "/sub",
   features: { profiles: true, compare: false, stats: false, tournaments: false, staff: true, rankArrows: true, recentResults: true },
