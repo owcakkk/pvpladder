@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { KitIcon } from "./KitIcon";
 import { TIERS, type Kit, type Tier } from "@/lib/kits";
-import { journeyStats, tierHistoryQuery } from "@/lib/tier-history";
+import { journeyStats, tierHistoryQueryOf } from "@/lib/tier-history";
+import { useLadderConfig } from "@/lib/ladder-context";
 
 // Static class names so Tailwind generates them.
 const fillFor = (tier: string) => {
@@ -21,7 +22,8 @@ const dateOf = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { timeZo
 const LEGEND: Array<[string, Tier]> = [["HT1", "HT1"], ["LT1", "LT1"], ["HT2", "HT2"], ["LT2", "LT2"], ["HT3", "HT3"], ["LT3", "LT3"], ["HT4-LT5", "LT4"]];
 
 export function TierJourneyDialog({ playerId, playerName, kit, onClose }: { playerId: string; playerName: string; kit: Kit; onClose: () => void }) {
-  const { data: points = [], isLoading } = useQuery(tierHistoryQuery(playerId, kit.id));
+  const ladder = useLadderConfig();
+  const { data: points = [], isLoading } = useQuery(tierHistoryQueryOf(ladder, playerId, kit.id));
   const [picked, setPicked] = useState<number | null>(null);
   const { peak, current, count } = journeyStats(points);
   const n = points.length;

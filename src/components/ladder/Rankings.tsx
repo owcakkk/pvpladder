@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Header } from "./Header";
 import { KitIcon } from "./KitIcon";
-import { ladderQueryOf, rankBaselineQuery, subAccessQuery, type LadderPlayer } from "@/lib/ladder";
+import { ladderQueryOf, rankBaselineQueryOf, subAccessQuery, type LadderPlayer } from "@/lib/ladder";
 import { Lock } from "lucide-react";
 import { RecentResults } from "./RecentResults";
 import { LadderProvider, themeClass, useLadderConfig } from "@/lib/ladder-context";
@@ -10,7 +10,7 @@ import { PVP_LADDER, type LadderConfig } from "@/lib/ladders";
 import { rankDelta, sortKit, sortOverall, type RankDelta } from "@/lib/ranking";
 import { RankChangeChip } from "./RankBadge";
 import {
-  avatarFallback, avatarUrl,
+  OVERALL_ICON, avatarFallback, avatarUrl,
   regionClass, tierBadgeClass, tierRingClass, kitPoints, isLowerTier,
   compareKitsByTier,
 } from "@/lib/kits";
@@ -35,7 +35,7 @@ function KitTabs({ kit }: { kit?: string | undefined }) {
   const ladder = useLadderConfig();
   const sub = ladder.id === "sub";
   const overall = <>
-    <KitIcon kit={{ id: "overall", name: "Overall", image: ladder.logo, tone: "text-primary" }} className="h-6 w-6 text-primary" /> OVERALL
+    <KitIcon kit={{ id: "overall", name: "Overall", image: OVERALL_ICON, tone: "text-gold" }} className="h-6 w-6 text-gold" /> OVERALL
   </>;
   const overallClass = `flex h-12 items-center gap-2 rounded-lg border px-4 font-display text-sm font-bold ${!kit ? "bg-accent shadow-glow" : "bg-row hover:bg-accent"}`;
   return (
@@ -78,6 +78,7 @@ function rankBg(i: number) {
 function PlayerLink({ playerId, className, children }: { playerId: string; className: string; children: React.ReactNode }) {
   const ladder = useLadderConfig();
   if (!ladder.features.profiles) return <div className={className}>{children}</div>;
+  if (ladder.id === "sub") return <Link to="/sub/players/$playerId" params={{ playerId }} className={className}>{children}</Link>;
   return <Link to="/players/$playerId" params={{ playerId }} className={className}>{children}</Link>;
 }
 
@@ -155,7 +156,7 @@ function Row({ p, i, kit, delta }: { p: LadderPlayer; i: number; kit?: string | 
   );
 }
 
-function SubLocked() {
+export function SubLocked() {
   return (
     <div className="flex flex-col items-center gap-3 py-16 text-center">
       <span className="grid h-14 w-14 place-items-center rounded-full bg-row"><Lock className="h-6 w-6 text-primary" /></span>
@@ -174,7 +175,7 @@ export function Rankings({ kit, q, ladder = PVP_LADDER }: { kit?: string | undef
   const { data: access, isLoading: accessLoading } = useQuery({ ...subAccessQuery, enabled: sub });
   const open = !sub || !!access?.allowed;
   const { data, isLoading, error } = useQuery({ ...ladderQueryOf(ladder), refetchInterval: 15000, enabled: open });
-  const { data: baseline } = useQuery({ ...rankBaselineQuery, enabled: ladder.features.rankArrows });
+  const { data: baseline } = useQuery({ ...rankBaselineQueryOf(ladder), enabled: ladder.features.rankArrows && open });
   const list = kit ? sortKit(data ?? [], kit) : sortOverall(data ?? []);
   const baselineMap = kit ? baseline?.kits[kit] : baseline?.overall;
 

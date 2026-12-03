@@ -6,7 +6,7 @@ import { KitIcon } from "./KitIcon";
 import { avatarFallback, avatarUrl, tierBadgeClass } from "@/lib/kits";
 import { useLadderConfig } from "@/lib/ladder-context";
 import type { LadderPlayer } from "@/lib/ladder-build";
-import { buildRecentResults, recentHistoryQuery, timeAgo } from "@/lib/recent-results";
+import { buildRecentResults, recentHistoryQueryOf, timeAgo } from "@/lib/recent-results";
 
 const LIMIT = 12;
 
@@ -24,7 +24,7 @@ function MiniAvatar({ p }: { p: { username: string; mc_uuid: string | null } }) 
 // On a kit tab it only shows that kit. Renders nothing while there are no results.
 export function RecentResults({ players, kit }: { players: LadderPlayer[]; kit?: string | undefined }) {
   const ladder = useLadderConfig();
-  const { data: rows = [] } = useQuery(recentHistoryQuery);
+  const { data: rows = [] } = useQuery(recentHistoryQueryOf(ladder));
   const byId = new Map(players.map((p) => [p.id, p]));
   const results = buildRecentResults(rows, new Set(byId.keys()), LIMIT, kit);
   // No visible scrollbar: the strip scrolls by touch, trackpad, Shift+wheel or by dragging with the mouse.
@@ -73,9 +73,11 @@ export function RecentResults({ players, kit }: { players: LadderPlayer[]; kit?:
           );
           const className = "flex shrink-0 items-center gap-1.5 rounded-lg border bg-row px-2.5 py-1 text-xs";
           const key = `${r.playerId}-${r.kit}-${r.achievedAt}`;
-          return ladder.features.profiles
-            ? <Link key={key} to="/players/$playerId" params={{ playerId: r.playerId }} className={`${className} hover:bg-accent`} title={k ? `${k.name} · ${r.tier}` : r.tier}>{body}</Link>
-            : <div key={key} className={className}>{body}</div>;
+          const title = k ? `${k.name} · ${r.tier}` : r.tier;
+          if (!ladder.features.profiles) return <div key={key} className={className}>{body}</div>;
+          return ladder.id === "sub"
+            ? <Link key={key} to="/sub/players/$playerId" params={{ playerId: r.playerId }} className={`${className} hover:bg-accent`} title={title}>{body}</Link>
+            : <Link key={key} to="/players/$playerId" params={{ playerId: r.playerId }} className={`${className} hover:bg-accent`} title={title}>{body}</Link>;
         })}
       </div>
     </section>

@@ -1,5 +1,5 @@
 import { KitIcon } from "./KitIcon";
-import { KITS } from "@/lib/kits";
+import { useLadderConfig } from "@/lib/ladder-context";
 import type { RankDelta } from "@/lib/ranking";
 
 // Small arrow shown next to a rank: green up, red down, blue NEW. Nothing when unchanged.
@@ -22,7 +22,8 @@ const rankClass = (rank: number) =>
 
 // Profile badge: "#3 Overall" or "#1 Sword" (with the kit icon).
 export function RankBadge({ rank, label, kitId, delta }: { rank: number; label: string; kitId?: string; delta?: RankDelta }) {
-  const kit = kitId ? KITS.find((k) => k.id === kitId) : undefined;
+  const ladder = useLadderConfig();
+  const kit = kitId ? ladder.kits.find((k) => k.id === kitId) : undefined;
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-display text-sm font-bold ${rankClass(rank)}`}>
       {kit && <KitIcon kit={kit} className="h-4 w-4" />}

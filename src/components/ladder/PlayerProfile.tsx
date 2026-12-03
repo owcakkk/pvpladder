@@ -5,17 +5,19 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, Swords } from "lucide-react";
 import { Header } from "./Header";
 import { KitIcon } from "./KitIcon";
-import { Avatar } from "./Rankings";
+import { Avatar, SubLocked } from "./Rankings";
 import { RankBadge, RankChangeChip } from "./RankBadge";
 import { TierJourneyDialog } from "./TierJourney";
-import { ladderQuery, rankBaselineQuery, type LadderPlayer } from "@/lib/ladder";
+import { ladderQuery, ladderQueryOf, rankBaselineQuery, rankBaselineQueryOf, subAccessQuery, type LadderPlayer } from "@/lib/ladder";
+import { LadderProvider, themeClass, useLadderConfig } from "@/lib/ladder-context";
+import { SUB_LADDER } from "@/lib/ladders";
 import { rankDelta, rankMaps, type RankDelta, type RankMaps } from "@/lib/ranking";
 import {
-  KITS, compareKitsByTier, isLowerTier, kitPoints, regionClass, tierBadgeClass, tierRingClass, type Tier,
+  compareKitsByTier, isLowerTier, kitPoints, regionClass, tierBadgeClass, tierRingClass, type Tier,
 } from "@/lib/kits";
 
 function KitCard({ kitId, tier, bonus, lp, synced, rank, delta, onJourney }: { kitId: string; tier?: Tier | undefined; bonus: number; lp: number | null; synced?: NonNullable<LadderPlayer["synced"]>[string] | undefined; rank?: number | undefined; delta?: RankDelta; onJourney?: (() => void) | undefined }) {
-  const k = KITS.find((x) => x.id === kitId);
+  const k = useLadderConfig().kits.find((x) => x.id === kitId);
   if (!k) return null;
   const points = kitPoints(tier, tier && !isLowerTier(tier) ? bonus : 0, lp);
   return (
@@ -62,15 +64,16 @@ function KitCard({ kitId, tier, bonus, lp, synced, rank, delta, onJourney }: { k
 }
 
 export function PlayerProfile({ player, ranks, baseline }: { player: LadderPlayer; ranks?: RankMaps | undefined; baseline?: RankMaps | null | undefined }) {
+  const ladder = useLadderConfig();
   const byTier = compareKitsByTier(player.tiers, player.bonuses, player.tierLP);
-  const ranked = KITS
+  const ranked = ladder.kits
     .filter((k) => player.tiers[k.id])
     .sort((a, b) => byTier(a.id, b.id));
 
 
-  const unranked = KITS.filter((k) => !player.tiers[k.id]);
+  const unranked = ladder.kits.filter((k) => !player.tiers[k.id]);
   const [journeyKit, setJourneyKit] = useState<string | null>(null);
-  const journey = journeyKit ? KITS.find((k) => k.id === journeyKit) : undefined;
+  const journey = journeyKit ? ladder.kits.find((k) => k.id === journeyKit) : undefined;
   const overallRank = ranks?.overall[player.id];
   const kitRank = (kitId: string) => ranks?.kits[kitId]?.[player.id];
   const kitDelta = (kitId: string) => { const r = kitRank(kitId); return r == null ? null : rankDelta(baseline?.kits[kitId], player.id, r); };
@@ -78,16 +81,18 @@ export function PlayerProfile({ player, ranks, baseline }: { player: LadderPlaye
     .sort((a, b) => a.r - b.r).slice(0, 4);
 
   return (
-    <div className="min-h-screen px-4 pb-16">
+    <div className={`min-h-screen px-4 pb-16 ${themeClass(ladder)}`}>
       <Header />
       <main className="mx-auto mt-8 max-w-5xl">
         <div className="mb-3 flex flex-wrap items-center gap-4 text-sm">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" /> Back to rankings
-          </Link>
-          <Link to="/compare" search={{ a: player.id }} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
-            <Swords className="h-4 w-4" /> Compare with another player
-          </Link>
+          {ladder.id === "sub"
+            ? <Link to="/sub" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Back to rankings</Link>
+            : <Link to="/" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Back to rankings</Link>}
+          {ladder.features.compare && (
+            <Link to="/compare" search={{ a: player.id }} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
+              <Swords className="h-4 w-4" /> Compare with another player
+            </Link>
+          )}
         </div>
         <section className="rounded-xl border bg-panel p-6">
           <div className="flex flex-wrap items-center gap-5">
@@ -138,4 +143,29 @@ export function PlayerProfilePage({ playerId }: { playerId: string }) {
   const player = players.find((p) => p.id === playerId);
   if (!player) return <p className="py-16 text-center text-muted-foreground">Player not found.</p>;
   return <PlayerProfile player={player} ranks={ranks} baseline={baseline} />;
+}
+
+// Subtiers profile: data only comes through the server, which checks the lock.
+export function SubPlayerProfilePage({ playerId }: { playerId: string }) {
+  const ladder = SUB_LADDER;
+  const { data: access, isLoading: accessLoading } = useQuery(subAccessQuery);
+  const open = !!access?.allowed;
+  const { data: players, isLoading } = useQuery({ ...ladderQueryOf(ladder), enabled: open });
+  const { data: baseline } = useQuery({ ...rankBaselineQueryOf(ladder), enabled: open });
+  const ranks = useMemo(() => (players ? rankMaps(players, ladder.kits) : undefined), [players, ladder.kits]);
+  const player = players?.find((p) => p.id === playerId);
+  return (
+    <LadderProvider ladder={ladder}>
+      {player ? <PlayerProfile player={player} ranks={ranks} baseline={baseline} /> : (
+        <div className={`min-h-screen px-4 pb-16 ${themeClass(ladder)}`}>
+          <Header />
+          <main className="mx-auto mt-8 max-w-5xl rounded-xl border bg-panel p-5">
+            {accessLoading || (open && isLoading) ? <p className="py-10 text-center text-muted-foreground">Loading…</p>
+              : !open ? <SubLocked />
+              : <p className="py-10 text-center text-muted-foreground">Player not found.</p>}
+          </main>
+        </div>
+      )}
+    </LadderProvider>
+  );
 }
