@@ -263,6 +263,61 @@ export type Database = {
         }
         Relationships: []
       }
+      sub_rank_snapshots: {
+        Row: {
+          id: number
+          ranks: NonNullable<Json>
+          taken_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: never
+          ranks: NonNullable<Json>
+          taken_at?: string
+        }
+        Update: {
+          id?: never
+          ranks?: NonNullable<Json>
+          taken_at?: string
+        }
+        Relationships: []
+      }
+      sub_tier_history: {
+        Row: {
+          achieved_at: number
+          id: number
+          kit: string
+          player_id: string
+          source: string
+          tier: string
+        }
+        ComputedFields: never
+        Insert: {
+          achieved_at: number
+          id?: never
+          kit: string
+          player_id: string
+          source?: string
+          tier: string
+        }
+        Update: {
+          achieved_at?: number
+          id?: never
+          kit?: string
+          player_id?: string
+          source?: string
+          tier?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sub_tier_history_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "sub_players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sub_tier_sync_metadata: {
         Row: {
           discord_id: string | null
