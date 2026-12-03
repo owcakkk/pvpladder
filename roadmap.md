@@ -1,3 +1,7 @@
+# Current fixes
+- [x] Fix the Stats page hydration mismatch and verify a clean browser render.
+- [x] Restore the build so publishing is unblocked.
+
 # Ladder points
 - [x] Apply HT3+ Ladder point values and rename point labels.
 - [x] Store per-kit additional LP and add staff setter / defence adjustments.

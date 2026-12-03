@@ -1,5 +1,6 @@
 import { Anchor, BedDouble, Bomb, Crosshair, Diamond, FlaskConical, Gem, Swords, Target, Wind, Zap } from "lucide-react";
-import { KITS, type Kit } from "./kits";
+import { KITS, OVERALL_ICON, type Kit } from "./kits";
+import subtiersLogo from "@/assets/subtiers-ladder-logo.png.asset.json";
 
 export type LadderId = "pvp" | "sub";
 
@@ -18,6 +19,7 @@ export type LadderFeatures = {
 export type LadderConfig = {
   id: LadderId;
   name: string;          // shown in the header
+  logo: string;          // shared by the header and Overall tab
   kits: Kit[];
   basePath: "" | "/sub"; // URL prefix of this ladder
   features: LadderFeatures;
@@ -41,6 +43,7 @@ export const SUB_KITS: Kit[] = [
 export const PVP_LADDER: LadderConfig = {
   id: "pvp",
   name: "PvP Ladder",
+  logo: OVERALL_ICON,
   kits: KITS,
   basePath: "",
   features: { profiles: true, compare: true, stats: true, tournaments: true, staff: true, rankArrows: true, recentResults: true },
@@ -49,6 +52,7 @@ export const PVP_LADDER: LadderConfig = {
 export const SUB_LADDER: LadderConfig = {
   id: "sub",
   name: "Subtiers Ladder",
+  logo: subtiersLogo.url,
   kits: SUB_KITS,
   basePath: "/sub",
   features: { profiles: true, compare: false, stats: false, tournaments: false, staff: true, rankArrows: true, recentResults: true },

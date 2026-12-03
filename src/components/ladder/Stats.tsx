@@ -122,7 +122,6 @@ export function Stats() {
               </div>
             </section>
           )}
-        </>)}
       </main>
     </div>
   );
