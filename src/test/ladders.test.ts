@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
@@ -18,8 +19,11 @@ describe("ladder configuration", () => {
     ]);
     expect(new Set(SUB_KITS.map((k) => k.id)).size).toBe(SUB_KITS.length);
   });
-  it("gives every Subtiers kit a placeholder icon until artwork is added", () => {
-    expect(SUB_KITS.every((k) => k.icon || k.image)).toBe(true);
+  it("gives every Subtiers kit its own artwork file", () => {
+    for (const kit of SUB_KITS) {
+      expect(kit.image).toBe(`/subtiers/${kit.id}.png`);
+      expect(existsSync(`public${kit.image}`)).toBe(true);
+    }
   });
   it("serves the Subtiers ladder under /sub", () => {
     expect(SUB_LADDER.basePath).toBe("/sub");
