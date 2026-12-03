@@ -1,6 +1,4 @@
-import { Anchor, BedDouble, Bomb, Crosshair, Diamond, FlaskConical, Gem, Swords, Target, Wind, Zap } from "lucide-react";
-import { KITS, OVERALL_ICON, type Kit } from "./kits";
-import subtiersLogo from "@/assets/subtiers-ladder-logo.png.asset.json";
+import { KITS, type Kit } from "./kits";
 
 export type LadderId = "pvp" | "sub";
 
@@ -19,31 +17,30 @@ export type LadderFeatures = {
 export type LadderConfig = {
   id: LadderId;
   name: string;          // shown in the header
-  logo: string;          // shared by the header and Overall tab
   kits: Kit[];
   basePath: "" | "/sub"; // URL prefix of this ladder
   features: LadderFeatures;
 };
 
-// Placeholder icons (Lucide) until the real kit artwork is uploaded: set `image` on a kit to use artwork.
+// Kit artwork lives in public/subtiers/<kit id>.png (served at /subtiers/<kit id>.png).
+const subKit = (id: string, name: string, tone: string): Kit => ({ id, name, image: `/subtiers/${id}.png`, tone });
 export const SUB_KITS: Kit[] = [
-  { id: "speed", name: "Speed", icon: Zap, tone: "text-gold" },
-  { id: "diasmp", name: "Diamond SMP", icon: Gem, tone: "text-region-other" },
-  { id: "bow", name: "Bow", icon: Target, tone: "text-region-na" },
-  { id: "ogv", name: "OGV", icon: Swords, tone: "text-silver" },
-  { id: "creeper", name: "Creeper", icon: Bomb, tone: "text-region-eu" },
-  { id: "diamondvanilla", name: "Diamond Vanilla", icon: Diamond, tone: "text-primary" },
-  { id: "trident", name: "Trident", icon: Anchor, tone: "text-region-as" },
-  { id: "manhunt", name: "Manhunt", icon: Crosshair, tone: "text-destructive" },
-  { id: "debuff", name: "Debuff", icon: FlaskConical, tone: "text-bronze" },
-  { id: "bed", name: "Bed", icon: BedDouble, tone: "text-region-na" },
-  { id: "elytra", name: "Elytra", icon: Wind, tone: "text-muted-foreground" },
+  subKit("speed", "Speed", "text-gold"),
+  subKit("diasmp", "Diamond SMP", "text-region-other"),
+  subKit("bow", "Bow", "text-region-na"),
+  subKit("ogv", "OGV", "text-silver"),
+  subKit("creeper", "Creeper", "text-region-eu"),
+  subKit("diamondvanilla", "Diamond Vanilla", "text-primary"),
+  subKit("trident", "Trident", "text-region-as"),
+  subKit("manhunt", "Manhunt", "text-destructive"),
+  subKit("debuff", "Debuff", "text-bronze"),
+  subKit("bed", "Bed", "text-region-na"),
+  subKit("elytra", "Elytra", "text-muted-foreground"),
 ];
 
 export const PVP_LADDER: LadderConfig = {
   id: "pvp",
   name: "PvP Ladder",
-  logo: OVERALL_ICON,
   kits: KITS,
   basePath: "",
   features: { profiles: true, compare: true, stats: true, tournaments: true, staff: true, rankArrows: true, recentResults: true },
@@ -52,7 +49,6 @@ export const PVP_LADDER: LadderConfig = {
 export const SUB_LADDER: LadderConfig = {
   id: "sub",
   name: "Subtiers Ladder",
-  logo: subtiersLogo.url,
   kits: SUB_KITS,
   basePath: "/sub",
   features: { profiles: true, compare: false, stats: false, tournaments: false, staff: true, rankArrows: true, recentResults: true },
