@@ -54,15 +54,15 @@ export function Header() {
   const link = "text-muted-foreground hover:text-foreground";
   const christmas = isChristmasThemeActive();
   return (
-    <header className="relative mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-between gap-4 rounded-xl border bg-panel px-4 py-4 sm:px-6">
+    <header className="relative mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-xl border bg-panel px-4 py-4 sm:px-5">
       {christmas && <ChristmasHeaderLights />}
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-3">
         {sub
           ? <Link to="/sub" className="flex items-center gap-3 text-primary">{logo}</Link>
           : <Link to="/" className="flex items-center gap-3 text-primary">{logo}</Link>}
         <LadderSwitch />
       </div>
-      <nav className="order-3 flex w-full items-center justify-center gap-6 text-sm md:order-none md:w-auto">
+      <nav className="order-3 flex w-full items-center justify-center gap-5 text-sm md:order-none md:w-auto md:gap-4">
         {!sub && (
           <Link to="/winter-cup" className="winter-tab text-sm">
             <Snowflake className="h-4 w-4" aria-hidden /><span className="winter-tab-text">Winter Cup 2026</span>
@@ -109,7 +109,7 @@ export function Header() {
           <Link to="/admin" className={link} activeProps={{ className: "text-foreground" }}>Staff</Link>
         )}
       </nav>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
       <a href={ladder.discord} target="_blank" rel="noopener noreferrer" aria-label={`Join the ${ladder.name} Discord`} title={`Join the ${ladder.name} Discord`}
         className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border bg-background text-muted-foreground transition-colors hover:border-primary hover:text-primary">
         <DiscordIcon className="h-5 w-5" />
@@ -125,7 +125,7 @@ export function Header() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search player..."
-          className="w-36 rounded-lg border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring sm:w-44 md:w-52"
+          className="w-36 rounded-lg border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring sm:w-44 md:w-36"
         />
       </form>
       </div>
