@@ -13,7 +13,7 @@ describe("ladder configuration", () => {
     expect(PVP_LADDER.kits).toBe(KITS);
     expect(PVP_LADDER.basePath).toBe("");
     expect(Object.values(PVP_LADDER.features).every(Boolean)).toBe(true);
-    expect(SUB_LADDER.features).toMatchObject({ profiles: true, recentResults: true, rankArrows: true, staff: true });
+    expect(SUB_LADDER.features).toMatchObject({ profiles: true, compare: true, stats: true, recentResults: true, rankArrows: true, staff: true });
   });
   it("lists the Subtiers kits in the requested order", () => {
     expect(SUB_KITS.map((k) => k.name)).toEqual([
@@ -32,6 +32,8 @@ describe("ladder configuration", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes("/sub").at(-1)?.routeId).toBe("/sub/");
     expect(router.matchRoutes("/sub/rankings/speed").at(-1)?.params).toMatchObject({ kit: "speed" });
+    expect(router.matchRoutes("/sub/compare").at(-1)?.routeId).toBe("/sub/compare");
+    expect(router.matchRoutes("/sub/stats").at(-1)?.routeId).toBe("/sub/stats");
   });
   it("keeps Subtiers locked unless the setting says false", () => {
     expect(isSubLadderLocked(undefined)).toBe(true);

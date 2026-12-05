@@ -91,4 +91,12 @@ describe("official Minecraft username refresh", () => {
     expect(await officialMcName(uuid, request)).toBe("NewName");
     expect(request.mock.calls[1]?.[0]).toBe(`https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`);
   });
+
+  it("refreshes only the tables it is given, so Subtiers renames never touch PvP rows", async () => {
+    const { db, player, updates } = database();
+    expect(await refreshMcUsernames(db, profileRequest(), ["sub_players"])).toMatchObject({ checked: 1, renamed: 1 });
+    expect(updates.length).toBeGreaterThan(0);
+    expect(updates.every((u) => u.table === "sub_players")).toBe(true);
+    expect(player.username).toBe("OldName"); // the PvP `players` row was never touched
+  });
 });
