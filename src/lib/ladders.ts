@@ -56,7 +56,7 @@ export const SUB_LADDER: LadderConfig = {
   logo: subLogo.url,
   kits: SUB_KITS,
   basePath: "/sub",
-  features: { profiles: true, compare: true, stats: true, tournaments: false, staff: true, rankArrows: true, recentResults: true },
+  features: { profiles: true, compare: true, stats: true, tournaments: true, staff: true, rankArrows: true, recentResults: true },
 };
 
 // The Subtiers ladder is locked (staff only) unless the setting says "false" explicitly.
@@ -66,8 +66,8 @@ export const isSubLadderLocked = (setting: unknown): boolean => setting !== "fal
 // Which database tables belong to a ladder (used by the staff functions).
 export const ladderIdOf = (value: unknown): LadderId => (value === "sub" ? "sub" : "pvp");
 export const ladderKits = (ladder: LadderId): Kit[] => (ladder === "sub" ? SUB_KITS : KITS);
-export type LadderTables = { players: string; tiers: string; history: string; snapshots: string };
+export type LadderTables = { players: string; tiers: string; history: string; snapshots: string; tournaments: string; tournamentPlayers: string };
 export const ladderTables = (ladder: LadderId): LadderTables =>
   ladder === "sub"
-    ? { players: "sub_players", tiers: "sub_player_tiers", history: "sub_tier_history", snapshots: "sub_rank_snapshots" }
-    : { players: "players", tiers: "player_tiers", history: "tier_history", snapshots: "rank_snapshots" };
+    ? { players: "sub_players", tiers: "sub_player_tiers", history: "sub_tier_history", snapshots: "sub_rank_snapshots", tournaments: "sub_tournaments", tournamentPlayers: "sub_tournament_players" }
+    : { players: "players", tiers: "player_tiers", history: "tier_history", snapshots: "rank_snapshots", tournaments: "tournaments", tournamentPlayers: "tournament_players" };

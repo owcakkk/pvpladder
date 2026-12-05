@@ -6,7 +6,7 @@ const uuidKey = (uuid: string) => uuid.replaceAll("-", "").toLowerCase();
 
 // Which ladder a recorded rename belongs to (tournament rosters belong to the PvP ladder).
 export const ladderOfUsernameChange = (change: Pick<UsernameChange, "source_table">): "pvp" | "sub" =>
-  change.source_table === "sub_players" ? "sub" : "pvp";
+  change.source_table.startsWith("sub_") ? "sub" : "pvp";
 
 // `players` must be the list of the change's own ladder (see ladderOfUsernameChange).
 export function playerForUsernameChange(change: UsernameChange, players: LadderPlayer[]) {

@@ -105,6 +105,27 @@ export const subTierHistory = createServerFn({ method: "POST" })
     return (rows ?? []) as HistoryOut[];
   });
 
+// Subtiers tournaments (read side). Writes live in tournaments.functions.ts.
+export const subTournaments = createServerFn({ method: "GET" }).handler(async () => {
+  const db = await subDbOrThrow();
+  const { data, error } = await loose(db).from("sub_tournaments").select("id, title, kit").order("created_at", { ascending: false });
+  if (error) throw new Error("Couldn't load tournaments");
+  return (data ?? []) as Array<{ id: string; title: string; kit: string | null }>;
+});
+
+export const subTournament = createServerFn({ method: "POST" })
+  .inputValidator((d: { tournamentId: string }) => ({ tournamentId: String(d.tournamentId) }))
+  .handler(async ({ data }) => {
+    const db = await subDbOrThrow();
+    const { data: t, error } = await loose(db).from("sub_tournaments").select("id, title, kit").eq("id", data.tournamentId).maybeSingle();
+    if (error) throw new Error("Couldn't load tournament");
+    if (!t) return null;
+    const { data: players, error: playersError } = await loose(db).from("sub_tournament_players")
+      .select("id, username, mc_uuid, wins, losses, ladder_player_id").eq("tournament_id", t.id);
+    if (playersError) throw new Error("Couldn't load tournament players");
+    return { id: t.id as string, title: t.title as string, kit: (t.kit ?? null) as string | null, players: (players ?? []) as Array<{ id: string; username: string; mc_uuid: string | null; wins: number; losses: number; ladder_player_id: string | null }> };
+  });
+
 export const subRecentHistory = createServerFn({ method: "GET" }).handler(async () => {
   const db = await subDbOrThrow();
   const { data: rows, error } = await loose(db).from("sub_tier_history").select("player_id, kit, tier, achieved_at, source")

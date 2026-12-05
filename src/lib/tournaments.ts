@@ -1,5 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { LadderConfig } from "./ladders";
+import { subTournament, subTournaments } from "./staff.functions";
 
 export type TournamentPlayer = {
   id: string;
@@ -42,3 +44,17 @@ export const tournamentQuery = (id: string) => queryOptions({
     return { id: t.id, title: t.title, kit: t.kit, players: players ?? [] };
   },
 });
+
+// Subtiers tournaments are only ever fetched through the server, which checks the lock.
+export const subTournamentsQuery = queryOptions({
+  queryKey: ["tournaments", "sub"],
+  queryFn: async (): Promise<TournamentSummary[]> => subTournaments(),
+});
+
+export const subTournamentQuery = (id: string) => queryOptions({
+  queryKey: ["tournament", "sub", id],
+  queryFn: async (): Promise<Tournament | null> => subTournament({ data: { tournamentId: id } }),
+});
+
+export const tournamentsQueryOf = (ladder: LadderConfig) => (ladder.id === "sub" ? subTournamentsQuery : tournamentsQuery);
+export const tournamentQueryOf = (ladder: LadderConfig, id: string) => (ladder.id === "sub" ? subTournamentQuery(id) : tournamentQuery(id));
