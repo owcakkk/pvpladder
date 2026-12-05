@@ -53,6 +53,10 @@ describe("ladder configuration", () => {
     expect(ladderTables("pvp")).toEqual({ players: "players", tiers: "player_tiers", history: "tier_history", snapshots: "rank_snapshots", tournaments: "tournaments", tournamentPlayers: "tournament_players" });
     expect(ladderTables("sub")).toEqual({ players: "sub_players", tiers: "sub_player_tiers", history: "sub_tier_history", snapshots: "sub_rank_snapshots", tournaments: "sub_tournaments", tournamentPlayers: "sub_tournament_players" });
   });
+  it("links each ladder to its own Discord server", () => {
+    expect(PVP_LADDER.discord).toBe("https://discord.gg/aGKrQcKspQ");
+    expect(SUB_LADDER.discord).toBe("https://discord.gg/R22mu9Z3qa");
+  });
   it("gives each ladder its own brand mark", () => {
     expect(PVP_LADDER.logo).toBe(pvpLogo.url);
     expect(SUB_LADDER.logo).toBe(subLogo.url);
