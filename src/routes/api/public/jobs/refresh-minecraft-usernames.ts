@@ -39,7 +39,7 @@ export const Route = createFileRoute("/api/public/jobs/refresh-minecraft-usernam
           const snapshot = await snapshotFor("pvp");
           // The Subtiers ladder has its own players; a problem there never fails the PvP refresh.
           let sub: { checked: number; renamed: number; failed: number; conflicts: number } | "error" = "error";
-          try { sub = await refreshMcUsernames(supabaseAdmin, fetch, ["sub_players"]); }
+          try { sub = await refreshMcUsernames(supabaseAdmin, fetch, ["sub_players", "sub_tournament_players"]); }
           catch (subError) { console.warn("Subtiers username refresh failed", subError); }
           const subSnapshot = await snapshotFor("sub");
           return Response.json({ success: true, ...summary, snapshot, sub, subSnapshot });
