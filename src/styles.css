@@ -194,3 +194,75 @@
 @media (prefers-reduced-motion: reduce) {
   .christmas-flake, .christmas-bulb, .christmas-ornament, .christmas-sparkle, .christmas-glyph-spin { animation: none; }
 }
+
+/* Winter Cup: icy white/blue palette for the tab and the cup page (applied to <html> while the page is open). */
+.theme-winter {
+  --background: oklch(0.15 0.03 250);
+  --panel: oklch(0.185 0.038 245);
+  --card: oklch(0.2 0.04 245);
+  --popover: oklch(0.2 0.04 245);
+  --row: oklch(0.22 0.045 240);
+  --accent: oklch(0.28 0.06 235);
+  --border: oklch(0.34 0.06 235);
+  --input: oklch(0.34 0.06 235);
+  --primary: oklch(0.88 0.07 225);
+  --primary-foreground: oklch(0.16 0.03 250);
+  --ring: oklch(0.85 0.09 225);
+  --gradient-plain: linear-gradient(110deg, oklch(0.26 0.05 240), oklch(0.21 0.04 245));
+  --shadow-glow: 0 0 0 1px color-mix(in oklab, #9fdcff 55%, transparent), 0 8px 28px -8px color-mix(in oklab, #7cc8ff 70%, transparent);
+  --winter-ice: #e8f7ff;
+  --winter-blue: #7cc8ff;
+  --winter-line: color-mix(in oklab, #9fdcff 38%, transparent);
+}
+.theme-winter body {
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% 0%, color-mix(in oklab, #7cc8ff 22%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 35% at 0% 0%, color-mix(in oklab, #cfeeff 12%, transparent), transparent 65%);
+}
+
+@keyframes winter-pulse {
+  0%, 100% { box-shadow: 0 0 10px 0 rgb(124 200 255 / 0.35), inset 0 0 8px 0 rgb(207 238 255 / 0.12); }
+  50% { box-shadow: 0 0 22px 2px rgb(159 220 255 / 0.65), inset 0 0 12px 0 rgb(207 238 255 / 0.22); }
+}
+@keyframes winter-shimmer {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+@keyframes winter-spin { to { transform: rotate(360deg); } }
+
+/* The header tab: a softly pulsing frosted pill with shimmering icy text and a slowly turning snowflake. */
+.winter-tab {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  border-radius: 9999px; padding: 0.3rem 0.8rem;
+  border: 1px solid rgb(159 220 255 / 0.45);
+  background: linear-gradient(120deg, rgb(124 200 255 / 0.16), rgb(232 247 255 / 0.08));
+  animation: winter-pulse 3.4s ease-in-out infinite;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.winter-tab:hover, .winter-tab[data-status="active"] {
+  border-color: rgb(232 247 255 / 0.85);
+  background: linear-gradient(120deg, rgb(124 200 255 / 0.3), rgb(232 247 255 / 0.16));
+}
+.winter-tab-text {
+  font-weight: 600;
+  background-image: linear-gradient(100deg, #ffffff 0%, #9fdcff 35%, #ffffff 60%, #7cc8ff 85%, #ffffff 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: winter-shimmer 6s linear infinite;
+}
+.winter-tab svg { color: #cfeeff; filter: drop-shadow(0 0 4px rgb(159 220 255 / 0.9)); animation: winter-spin 16s linear infinite; }
+
+.winter-title {
+  background-image: linear-gradient(100deg, #ffffff 0%, #a9ddff 40%, #ffffff 65%, #7cc8ff 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 14px rgb(124 200 255 / 0.55));
+  animation: winter-shimmer 8s linear infinite;
+}
+.winter-panel { box-shadow: 0 0 0 1px rgb(159 220 255 / 0.18), 0 10px 40px -12px rgb(124 200 255 / 0.4); }
+.winter-card-glow { box-shadow: 0 0 0 1px rgb(159 220 255 / 0.55), 0 0 18px -2px rgb(159 220 255 / 0.5); }
+.winter-drift { animation: winter-spin 24s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-tab, .winter-tab-text, .winter-tab svg, .winter-title, .winter-drift { animation: none; }
+}

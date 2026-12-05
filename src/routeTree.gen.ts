@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as StatsRouteImport } from './routes/stats'
 import { Route as TournamentsRouteImport } from './routes/tournaments'
+import { Route as WinterCupRouteImport } from './routes/winter-cup'
 import { Route as PlayersPlayerIdRouteImport } from './routes/players.$playerId'
 import { Route as RankingsKitRouteImport } from './routes/rankings.$kit'
 import { Route as SubIndexRouteImport } from './routes/sub.index'
@@ -53,6 +54,11 @@ const StatsRoute = StatsRouteImport.update({
 const TournamentsRoute = TournamentsRouteImport.update({
   id: '/tournaments',
   path: '/tournaments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WinterCupRoute = WinterCupRouteImport.update({
+  id: '/winter-cup',
+  path: '/winter-cup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlayersPlayerIdRoute = PlayersPlayerIdRouteImport.update({
@@ -139,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/compare': typeof CompareRoute
   '/stats': typeof StatsRoute
   '/tournaments': typeof TournamentsRouteWithChildren
+  '/winter-cup': typeof WinterCupRoute
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/rankings/$kit': typeof RankingsKitRoute
   '/sub/compare': typeof SubCompareRoute
@@ -160,6 +167,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/compare': typeof CompareRoute
   '/stats': typeof StatsRoute
+  '/winter-cup': typeof WinterCupRoute
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/rankings/$kit': typeof RankingsKitRoute
   '/sub/compare': typeof SubCompareRoute
@@ -182,6 +190,7 @@ export interface FileRoutesById {
   '/compare': typeof CompareRoute
   '/stats': typeof StatsRoute
   '/tournaments': typeof TournamentsRouteWithChildren
+  '/winter-cup': typeof WinterCupRoute
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/rankings/$kit': typeof RankingsKitRoute
   '/sub/compare': typeof SubCompareRoute
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/stats'
     | '/tournaments'
+    | '/winter-cup'
     | '/players/$playerId'
     | '/rankings/$kit'
     | '/sub/compare'
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/compare'
     | '/stats'
+    | '/winter-cup'
     | '/players/$playerId'
     | '/rankings/$kit'
     | '/sub/compare'
@@ -248,6 +259,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/stats'
     | '/tournaments'
+    | '/winter-cup'
     | '/players/$playerId'
     | '/rankings/$kit'
     | '/sub/compare'
@@ -271,6 +283,7 @@ export interface RootRouteChildren {
   CompareRoute: typeof CompareRoute
   StatsRoute: typeof StatsRoute
   TournamentsRoute: typeof TournamentsRouteWithChildren
+  WinterCupRoute: typeof WinterCupRoute
   PlayersPlayerIdRoute: typeof PlayersPlayerIdRoute
   RankingsKitRoute: typeof RankingsKitRoute
   SubCompareRoute: typeof SubCompareRoute
@@ -319,6 +332,13 @@ declare module '@tanstack/react-router' {
       path: '/tournaments'
       fullPath: '/tournaments'
       preLoaderRoute: typeof TournamentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/winter-cup': {
+      id: '/winter-cup'
+      path: '/winter-cup'
+      fullPath: '/winter-cup'
+      preLoaderRoute: typeof WinterCupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/players/$playerId': {
@@ -463,6 +483,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompareRoute: CompareRoute,
   StatsRoute: StatsRoute,
   TournamentsRoute: TournamentsRouteWithChildren,
+  WinterCupRoute: WinterCupRoute,
   PlayersPlayerIdRoute: PlayersPlayerIdRoute,
   RankingsKitRoute: RankingsKitRoute,
   SubCompareRoute: SubCompareRoute,
