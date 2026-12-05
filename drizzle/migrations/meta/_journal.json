@@ -85,6 +85,13 @@
       "when": 1796332262047,
       "tag": "0011_subtier_tournaments",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796418662047,
+      "tag": "0012_winter_cup",
+      "breakpoints": true
     }
   ]
 }
