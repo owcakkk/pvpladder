@@ -234,12 +234,7 @@ function AdminPanel({ ladder }: { ladder: LadderConfig }) {
 
   return (
     <main className="mx-auto mt-6 max-w-6xl">
-      {sub ? (
-        <div className="space-y-6">
-          <SubVisibility />
-          {tiersContent}
-        </div>
-      ) : (
+      {sub && <div className="mb-6"><SubVisibility /></div>}
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList aria-label="Staff panel sections" className="mb-4 grid h-auto min-h-11 w-full grid-cols-3 sm:max-w-xl">
           <TabsTrigger value="tiers" className="h-full gap-2 data-[state=active]:text-primary">
@@ -256,13 +251,12 @@ function AdminPanel({ ladder }: { ladder: LadderConfig }) {
           {tiersContent}
         </TabsContent>
         <TabsContent value="tournaments" forceMount className="data-[state=inactive]:hidden">
-          <TournamentManager />
+          <TournamentManager ladder={ladder} />
         </TabsContent>
         <TabsContent value="usernames" forceMount className="data-[state=inactive]:hidden">
           <UsernameChanges active={tab === "usernames"} />
         </TabsContent>
       </Tabs>
-      )}
     </main>
   );
 }
