@@ -56,8 +56,12 @@ export function Header() {
         {sub
           ? <Link to="/sub" className={link} activeProps={{ className: "text-foreground" }}>Rankings</Link>
           : <Link to="/" className={link} activeProps={{ className: "text-foreground" }}>Rankings</Link>}
-        {ladder.features.compare && <Link to="/compare" className={link} activeProps={{ className: "text-foreground" }}>Compare</Link>}
-        {ladder.features.stats && <Link to="/stats" className={link} activeProps={{ className: "text-foreground" }}>Stats</Link>}
+        {ladder.features.compare && (sub
+          ? <Link to="/sub/compare" className={link} activeProps={{ className: "text-foreground" }}>Compare</Link>
+          : <Link to="/compare" className={link} activeProps={{ className: "text-foreground" }}>Compare</Link>)}
+        {ladder.features.stats && (sub
+          ? <Link to="/sub/stats" className={link} activeProps={{ className: "text-foreground" }}>Stats</Link>
+          : <Link to="/stats" className={link} activeProps={{ className: "text-foreground" }}>Stats</Link>)}
         {ladder.features.tournaments && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button variant="ghost" className="h-auto p-0 text-muted-foreground hover:bg-transparent hover:text-foreground">

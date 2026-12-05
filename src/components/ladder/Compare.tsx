@@ -1,16 +1,18 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { Swords } from "lucide-react";
 import { Header } from "./Header";
 import { KitIcon } from "./KitIcon";
-import { Avatar } from "./Rankings";
-import { ladderQuery, type LadderPlayer } from "@/lib/ladder";
+import { Avatar, SubLocked } from "./Rankings";
+import type { LadderPlayer } from "@/lib/ladder";
+import { LadderProvider, themeClass, useLadderConfig } from "@/lib/ladder-context";
+import { PVP_LADDER, type LadderConfig } from "@/lib/ladders";
+import { useLadderData } from "@/lib/use-ladder-data";
 import {
-  KITS, isLowerTier, kitPoints, regionClass, tierBadgeClass, tierRingClass, type Tier,
+  isLowerTier, kitPoints, regionClass, tierBadgeClass, tierRingClass, type Tier,
 } from "@/lib/kits";
 
 function Side({ p, kitId, winner, reverse }: { p?: LadderPlayer | undefined; kitId: string; winner: boolean; reverse?: boolean }) {
-  const k = KITS.find((x) => x.id === kitId)!;
+  const k = useLadderConfig().kits.find((x) => x.id === kitId)!;
   const tier = p?.tiers[kitId] as Tier | undefined;
   const bonus = tier && !isLowerTier(tier) ? p?.bonuses[kitId] ?? 0 : 0;
   const pts = p ? kitPoints(tier, bonus, p.tierLP[kitId]) : null;
@@ -43,7 +45,7 @@ function Side({ p, kitId, winner, reverse }: { p?: LadderPlayer | undefined; kit
 }
 
 function KitRow({ kitId, p1, p2 }: { kitId: string; p1?: LadderPlayer | undefined; p2?: LadderPlayer | undefined }) {
-  const k = KITS.find((x) => x.id === kitId)!;
+  const k = useLadderConfig().kits.find((x) => x.id === kitId)!;
   const val = (p: LadderPlayer | undefined) => (p ? kitPoints(p.tiers[kitId] as Tier | undefined, p.bonuses[kitId] ?? 0, p.tierLP[kitId]) : null);
   const v1 = val(p1);
   const v2 = val(p2);
@@ -88,20 +90,25 @@ function OverallCard({ p, leading, gap }: { p?: LadderPlayer | undefined; leadin
   );
 }
 
-export function ComparePage({ a, b }: { a?: string | undefined; b?: string | undefined }) {
-  const { data: players } = useSuspenseQuery(ladderQuery);
+export function ComparePage({ a, b, ladder = PVP_LADDER }: { a?: string | undefined; b?: string | undefined; ladder?: LadderConfig }) {
+  const { players = [], locked, loading, error, lockedNotice } = useLadderData(ladder);
   const navigate = useNavigate();
+  const sub = ladder.id === "sub";
   const pa = players.find((p) => p.id === a);
   const pb = players.find((p) => p.id === b);
   const sorted = [...players].sort((x, y) => y.points - x.points || x.username.localeCompare(y.username));
   const gap = pa && pb ? pa.points - pb.points : 0;
 
+  const pick = (key: "a" | "b", id: string) => {
+    const update = (prev: { a?: string; b?: string }) => ({ ...prev, [key]: id || undefined });
+    return sub ? navigate({ to: "/sub/compare", search: update }) : navigate({ to: "/compare", search: update });
+  };
   const picker = (value: string | undefined, key: "a" | "b", label: string) => (
     <label className="flex min-w-0 flex-1 flex-col gap-1">
       <span className="font-display text-xs font-bold uppercase tracking-wide text-muted-foreground">{label}</span>
       <select
         value={value ?? ""}
-        onChange={(e) => navigate({ to: "/compare", search: (prev: { a?: string; b?: string }) => ({ ...prev, [key]: e.target.value || undefined }) })}
+        onChange={(e) => { void pick(key, e.target.value); }}
         className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
       >
         <option value="">Select player…</option>
@@ -111,12 +118,20 @@ export function ComparePage({ a, b }: { a?: string | undefined; b?: string | und
   );
 
   return (
-    <div className="min-h-screen px-4 pb-16">
+    <LadderProvider ladder={ladder}>
+    <div className={`min-h-screen px-4 pb-16 ${themeClass(ladder)}`}>
       <Header />
       <main className="mx-auto mt-8 max-w-5xl">
         <h1 className="mb-4 flex items-center gap-2 font-display text-2xl font-black">
           <Swords className="h-6 w-6 text-primary" /> Compare players
         </h1>
+        {locked && <div className="rounded-xl border bg-panel p-5"><SubLocked /></div>}
+        {loading && <p className="py-10 text-center text-muted-foreground">Loading players…</p>}
+        {error && <p role="alert" className="py-10 text-center text-destructive">Couldn't load players.</p>}
+        {lockedNotice && (
+          <p className="mb-3 rounded-lg border bg-row px-3 py-2 text-center text-xs font-semibold text-muted-foreground">Locked: only staff can see this ladder.</p>
+        )}
+        {!locked && !loading && !error && (<>
         <div className="flex flex-col gap-3 rounded-xl border bg-panel p-4 sm:flex-row">
           {picker(pa?.id, "a", "Player one")}
           <div className="hidden items-center pt-6 sm:flex"><span className="font-display font-black text-muted-foreground">vs</span></div>
@@ -138,7 +153,7 @@ export function ComparePage({ a, b }: { a?: string | undefined; b?: string | und
             <section className="mt-4 rounded-xl border bg-panel p-4">
               <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-muted-foreground">Kit by kit</h2>
               <div className="space-y-2">
-                {KITS.map((k) => (
+                {ladder.kits.map((k) => (
                   <KitRow key={k.id} kitId={k.id} p1={pa} p2={pb} />
                 ))}
               </div>
@@ -150,7 +165,9 @@ export function ComparePage({ a, b }: { a?: string | undefined; b?: string | und
             Pick two players above to compare their tiers and Ladder Points across every kit.
           </p>
         )}
+        </>)}
       </main>
     </div>
+    </LadderProvider>
   );
 }

@@ -88,11 +88,13 @@ export function PlayerProfile({ player, ranks, baseline }: { player: LadderPlaye
           {ladder.id === "sub"
             ? <Link to="/sub" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Back to rankings</Link>
             : <Link to="/" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Back to rankings</Link>}
-          {ladder.features.compare && (
-            <Link to="/compare" search={{ a: player.id }} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
-              <Swords className="h-4 w-4" /> Compare with another player
-            </Link>
-          )}
+          {ladder.features.compare && (ladder.id === "sub"
+            ? <Link to="/sub/compare" search={{ a: player.id }} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
+                <Swords className="h-4 w-4" /> Compare with another player
+              </Link>
+            : <Link to="/compare" search={{ a: player.id }} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
+                <Swords className="h-4 w-4" /> Compare with another player
+              </Link>)}
         </div>
         <section className="rounded-xl border bg-panel p-6">
           <div className="flex flex-wrap items-center gap-5">
