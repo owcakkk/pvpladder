@@ -17,12 +17,17 @@ import { Route as TournamentsRouteImport } from './routes/tournaments'
 import { Route as PlayersPlayerIdRouteImport } from './routes/players.$playerId'
 import { Route as RankingsKitRouteImport } from './routes/rankings.$kit'
 import { Route as SubIndexRouteImport } from './routes/sub.index'
+import { Route as SubCompareRouteImport } from './routes/sub.compare'
+import { Route as SubStatsRouteImport } from './routes/sub.stats'
+import { Route as SubTournamentsRouteImport } from './routes/sub.tournaments'
 import { Route as TournamentsIndexRouteImport } from './routes/tournaments.index'
 import { Route as TournamentsTournamentIdRouteImport } from './routes/tournaments.$tournamentId'
 import { Route as ApiPublicSyncSubtierRouteImport } from './routes/api/public/sync-subtier'
 import { Route as ApiPublicSyncTierRouteImport } from './routes/api/public/sync-tier'
 import { Route as SubPlayersPlayerIdRouteImport } from './routes/sub.players.$playerId'
 import { Route as SubRankingsKitRouteImport } from './routes/sub.rankings.$kit'
+import { Route as SubTournamentsIndexRouteImport } from './routes/sub.tournaments.index'
+import { Route as SubTournamentsTournamentIdRouteImport } from './routes/sub.tournaments.$tournamentId'
 import { Route as ApiPublicJobsRefreshMinecraftUsernamesRouteImport } from './routes/api/public/jobs/refresh-minecraft-usernames'
 
 const IndexRoute = IndexRouteImport.update({
@@ -65,6 +70,21 @@ const SubIndexRoute = SubIndexRouteImport.update({
   path: '/sub/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SubCompareRoute = SubCompareRouteImport.update({
+  id: '/sub/compare',
+  path: '/sub/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubStatsRoute = SubStatsRouteImport.update({
+  id: '/sub/stats',
+  path: '/sub/stats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubTournamentsRoute = SubTournamentsRouteImport.update({
+  id: '/sub/tournaments',
+  path: '/sub/tournaments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TournamentsIndexRoute = TournamentsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -95,6 +115,17 @@ const SubRankingsKitRoute = SubRankingsKitRouteImport.update({
   path: '/sub/rankings/$kit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SubTournamentsIndexRoute = SubTournamentsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SubTournamentsRoute,
+} as any)
+const SubTournamentsTournamentIdRoute =
+  SubTournamentsTournamentIdRouteImport.update({
+    id: '/$tournamentId',
+    path: '/$tournamentId',
+    getParentRoute: () => SubTournamentsRoute,
+  } as any)
 const ApiPublicJobsRefreshMinecraftUsernamesRoute =
   ApiPublicJobsRefreshMinecraftUsernamesRouteImport.update({
     id: '/api/public/jobs/refresh-minecraft-usernames',
@@ -110,6 +141,9 @@ export interface FileRoutesByFullPath {
   '/tournaments': typeof TournamentsRouteWithChildren
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/rankings/$kit': typeof RankingsKitRoute
+  '/sub/compare': typeof SubCompareRoute
+  '/sub/stats': typeof SubStatsRoute
+  '/sub/tournaments': typeof SubTournamentsRouteWithChildren
   '/tournaments/$tournamentId': typeof TournamentsTournamentIdRoute
   '/sub/': typeof SubIndexRoute
   '/tournaments/': typeof TournamentsIndexRoute
@@ -117,6 +151,8 @@ export interface FileRoutesByFullPath {
   '/api/public/sync-tier': typeof ApiPublicSyncTierRoute
   '/sub/players/$playerId': typeof SubPlayersPlayerIdRoute
   '/sub/rankings/$kit': typeof SubRankingsKitRoute
+  '/sub/tournaments/$tournamentId': typeof SubTournamentsTournamentIdRoute
+  '/sub/tournaments/': typeof SubTournamentsIndexRoute
   '/api/public/jobs/refresh-minecraft-usernames': typeof ApiPublicJobsRefreshMinecraftUsernamesRoute
 }
 export interface FileRoutesByTo {
@@ -126,6 +162,8 @@ export interface FileRoutesByTo {
   '/stats': typeof StatsRoute
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/rankings/$kit': typeof RankingsKitRoute
+  '/sub/compare': typeof SubCompareRoute
+  '/sub/stats': typeof SubStatsRoute
   '/tournaments/$tournamentId': typeof TournamentsTournamentIdRoute
   '/sub': typeof SubIndexRoute
   '/tournaments': typeof TournamentsIndexRoute
@@ -133,6 +171,8 @@ export interface FileRoutesByTo {
   '/api/public/sync-tier': typeof ApiPublicSyncTierRoute
   '/sub/players/$playerId': typeof SubPlayersPlayerIdRoute
   '/sub/rankings/$kit': typeof SubRankingsKitRoute
+  '/sub/tournaments/$tournamentId': typeof SubTournamentsTournamentIdRoute
+  '/sub/tournaments': typeof SubTournamentsIndexRoute
   '/api/public/jobs/refresh-minecraft-usernames': typeof ApiPublicJobsRefreshMinecraftUsernamesRoute
 }
 export interface FileRoutesById {
@@ -144,6 +184,9 @@ export interface FileRoutesById {
   '/tournaments': typeof TournamentsRouteWithChildren
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/rankings/$kit': typeof RankingsKitRoute
+  '/sub/compare': typeof SubCompareRoute
+  '/sub/stats': typeof SubStatsRoute
+  '/sub/tournaments': typeof SubTournamentsRouteWithChildren
   '/tournaments/$tournamentId': typeof TournamentsTournamentIdRoute
   '/sub/': typeof SubIndexRoute
   '/tournaments/': typeof TournamentsIndexRoute
@@ -151,6 +194,8 @@ export interface FileRoutesById {
   '/api/public/sync-tier': typeof ApiPublicSyncTierRoute
   '/sub/players/$playerId': typeof SubPlayersPlayerIdRoute
   '/sub/rankings/$kit': typeof SubRankingsKitRoute
+  '/sub/tournaments/$tournamentId': typeof SubTournamentsTournamentIdRoute
+  '/sub/tournaments/': typeof SubTournamentsIndexRoute
   '/api/public/jobs/refresh-minecraft-usernames': typeof ApiPublicJobsRefreshMinecraftUsernamesRoute
 }
 export interface FileRouteTypes {
@@ -163,6 +208,9 @@ export interface FileRouteTypes {
     | '/tournaments'
     | '/players/$playerId'
     | '/rankings/$kit'
+    | '/sub/compare'
+    | '/sub/stats'
+    | '/sub/tournaments'
     | '/tournaments/$tournamentId'
     | '/sub/'
     | '/tournaments/'
@@ -170,6 +218,8 @@ export interface FileRouteTypes {
     | '/api/public/sync-tier'
     | '/sub/players/$playerId'
     | '/sub/rankings/$kit'
+    | '/sub/tournaments/$tournamentId'
+    | '/sub/tournaments/'
     | '/api/public/jobs/refresh-minecraft-usernames'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -179,6 +229,8 @@ export interface FileRouteTypes {
     | '/stats'
     | '/players/$playerId'
     | '/rankings/$kit'
+    | '/sub/compare'
+    | '/sub/stats'
     | '/tournaments/$tournamentId'
     | '/sub'
     | '/tournaments'
@@ -186,6 +238,8 @@ export interface FileRouteTypes {
     | '/api/public/sync-tier'
     | '/sub/players/$playerId'
     | '/sub/rankings/$kit'
+    | '/sub/tournaments/$tournamentId'
+    | '/sub/tournaments'
     | '/api/public/jobs/refresh-minecraft-usernames'
   id:
     | '__root__'
@@ -196,6 +250,9 @@ export interface FileRouteTypes {
     | '/tournaments'
     | '/players/$playerId'
     | '/rankings/$kit'
+    | '/sub/compare'
+    | '/sub/stats'
+    | '/sub/tournaments'
     | '/tournaments/$tournamentId'
     | '/sub/'
     | '/tournaments/'
@@ -203,6 +260,8 @@ export interface FileRouteTypes {
     | '/api/public/sync-tier'
     | '/sub/players/$playerId'
     | '/sub/rankings/$kit'
+    | '/sub/tournaments/$tournamentId'
+    | '/sub/tournaments/'
     | '/api/public/jobs/refresh-minecraft-usernames'
   fileRoutesById: FileRoutesById
 }
@@ -214,6 +273,9 @@ export interface RootRouteChildren {
   TournamentsRoute: typeof TournamentsRouteWithChildren
   PlayersPlayerIdRoute: typeof PlayersPlayerIdRoute
   RankingsKitRoute: typeof RankingsKitRoute
+  SubCompareRoute: typeof SubCompareRoute
+  SubStatsRoute: typeof SubStatsRoute
+  SubTournamentsRoute: typeof SubTournamentsRouteWithChildren
   SubIndexRoute: typeof SubIndexRoute
   ApiPublicSyncSubtierRoute: typeof ApiPublicSyncSubtierRoute
   ApiPublicSyncTierRoute: typeof ApiPublicSyncTierRoute
@@ -280,6 +342,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sub/compare': {
+      id: '/sub/compare'
+      path: '/sub/compare'
+      fullPath: '/sub/compare'
+      preLoaderRoute: typeof SubCompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sub/stats': {
+      id: '/sub/stats'
+      path: '/sub/stats'
+      fullPath: '/sub/stats'
+      preLoaderRoute: typeof SubStatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sub/tournaments': {
+      id: '/sub/tournaments'
+      path: '/sub/tournaments'
+      fullPath: '/sub/tournaments'
+      preLoaderRoute: typeof SubTournamentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tournaments/': {
       id: '/tournaments/'
       path: '/'
@@ -322,6 +405,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubRankingsKitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sub/tournaments/': {
+      id: '/sub/tournaments/'
+      path: '/'
+      fullPath: '/sub/tournaments/'
+      preLoaderRoute: typeof SubTournamentsIndexRouteImport
+      parentRoute: typeof SubTournamentsRoute
+    }
+    '/sub/tournaments/$tournamentId': {
+      id: '/sub/tournaments/$tournamentId'
+      path: '/$tournamentId'
+      fullPath: '/sub/tournaments/$tournamentId'
+      preLoaderRoute: typeof SubTournamentsTournamentIdRouteImport
+      parentRoute: typeof SubTournamentsRoute
+    }
     '/api/public/jobs/refresh-minecraft-usernames': {
       id: '/api/public/jobs/refresh-minecraft-usernames'
       path: '/api/public/jobs/refresh-minecraft-usernames'
@@ -346,6 +443,20 @@ const TournamentsRouteWithChildren = TournamentsRoute._addFileChildren(
   TournamentsRouteChildren,
 )
 
+interface SubTournamentsRouteChildren {
+  SubTournamentsTournamentIdRoute: typeof SubTournamentsTournamentIdRoute
+  SubTournamentsIndexRoute: typeof SubTournamentsIndexRoute
+}
+
+const SubTournamentsRouteChildren: SubTournamentsRouteChildren = {
+  SubTournamentsTournamentIdRoute: SubTournamentsTournamentIdRoute,
+  SubTournamentsIndexRoute: SubTournamentsIndexRoute,
+}
+
+const SubTournamentsRouteWithChildren = SubTournamentsRoute._addFileChildren(
+  SubTournamentsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
@@ -354,6 +465,9 @@ const rootRouteChildren: RootRouteChildren = {
   TournamentsRoute: TournamentsRouteWithChildren,
   PlayersPlayerIdRoute: PlayersPlayerIdRoute,
   RankingsKitRoute: RankingsKitRoute,
+  SubCompareRoute: SubCompareRoute,
+  SubStatsRoute: SubStatsRoute,
+  SubTournamentsRoute: SubTournamentsRouteWithChildren,
   SubIndexRoute: SubIndexRoute,
   ApiPublicSyncSubtierRoute: ApiPublicSyncSubtierRoute,
   ApiPublicSyncTierRoute: ApiPublicSyncTierRoute,
