@@ -22,6 +22,7 @@ export type LadderConfig = {
   logo: string;          // brand mark, shared by the header and the Overall tab
   kits: Kit[];
   basePath: "" | "/sub"; // URL prefix of this ladder
+  discord: string;       // invite link of this ladder's Discord server
   features: LadderFeatures;
 };
 
@@ -47,6 +48,7 @@ export const PVP_LADDER: LadderConfig = {
   logo: pvpLogo.url,
   kits: KITS,
   basePath: "",
+  discord: "https://discord.gg/aGKrQcKspQ",
   features: { profiles: true, compare: true, stats: true, tournaments: true, staff: true, rankArrows: true, recentResults: true },
 };
 
@@ -56,6 +58,7 @@ export const SUB_LADDER: LadderConfig = {
   logo: subLogo.url,
   kits: SUB_KITS,
   basePath: "/sub",
+  discord: "https://discord.gg/R22mu9Z3qa",
   features: { profiles: true, compare: true, stats: true, tournaments: true, staff: true, rankArrows: true, recentResults: true },
 };
 
