@@ -14,5 +14,5 @@ export const Route = createFileRoute("/stats")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: Stats,
+  component: () => <Stats />,
 });
