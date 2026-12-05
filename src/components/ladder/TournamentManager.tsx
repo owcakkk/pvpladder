@@ -6,20 +6,20 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ladder/Rankings";
 import { addTournamentPlayer, createTournament, deleteTournament, removeTournamentPlayer, setTournamentRecord, setTournamentTitle, setTournamentKit } from "@/lib/tournaments.functions";
-import { ratio, sortByRatio, tournamentQuery, tournamentsQuery, type TournamentPlayer } from "@/lib/tournaments";
-import { KITS } from "@/lib/kits";
+import { ratio, sortByRatio, tournamentQueryOf, tournamentsQueryOf, type TournamentPlayer } from "@/lib/tournaments";
+import { PVP_LADDER, type LadderConfig } from "@/lib/ladders";
 
 const inputCls = "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring";
 const errorMessage = (e: unknown) => e instanceof Error ? e.message : "Something went wrong";
 
-function RecordEditor({ player, refresh }: { player: TournamentPlayer; refresh: () => Promise<unknown> }) {
+function RecordEditor({ player, refresh, ladder }: { player: TournamentPlayer; refresh: () => Promise<unknown>; ladder: LadderConfig }) {
   const save = useServerFn(setTournamentRecord);
   const [wins, setWins] = useState(player.wins);
   const [losses, setLosses] = useState(player.losses);
   const [busy, setBusy] = useState(false);
   return <form className="flex items-center gap-2" onSubmit={async (e) => {
     e.preventDefault(); setBusy(true);
-    try { await save({ data: { playerId: player.id, wins, losses } }); await refresh(); toast.success(`Saved ${player.username}`); }
+    try { await save({ data: { playerId: player.id, wins, losses, ladder: ladder.id } }); await refresh(); toast.success(`Saved ${player.username}`); }
     catch (err) { toast.error(errorMessage(err)); }
     finally { setBusy(false); }
   }}>
@@ -30,9 +30,9 @@ function RecordEditor({ player, refresh }: { player: TournamentPlayer; refresh: 
   </form>;
 }
 
-function TournamentEditor({ id }: { id: string }) {
+function TournamentEditor({ id, ladder }: { id: string; ladder: LadderConfig }) {
   const qc = useQueryClient();
-  const { data: tournament, isLoading, error } = useQuery({ ...tournamentQuery(id), refetchInterval: 15000 });
+  const { data: tournament, isLoading, error } = useQuery({ ...tournamentQueryOf(ladder, id), refetchInterval: 15000 });
   const saveTitle = useServerFn(setTournamentTitle);
   const saveKit = useServerFn(setTournamentKit);
   const addPlayer = useServerFn(addTournamentPlayer);
@@ -40,7 +40,8 @@ function TournamentEditor({ id }: { id: string }) {
   const [title, setTitle] = useState<string | null>(null);
   const [username, setUsername] = useState("");
   const [busy, setBusy] = useState(false);
-  const refresh = () => qc.invalidateQueries({ queryKey: ["tournament", id] });
+  const refresh = () => qc.invalidateQueries({ queryKey: tournamentQueryOf(ladder, id).queryKey });
+  const refreshList = () => qc.invalidateQueries({ queryKey: tournamentsQueryOf(ladder).queryKey });
   if (isLoading) return <p className="text-muted-foreground">Loading tournament…</p>;
   if (error) return <p className="text-destructive">Couldn't load tournament.</p>;
   if (!tournament) return <p className="text-muted-foreground">Tournament not found.</p>;
@@ -49,8 +50,8 @@ function TournamentEditor({ id }: { id: string }) {
     <form className="flex flex-wrap gap-3" onSubmit={async (e) => {
       e.preventDefault(); setBusy(true);
       try {
-        await saveTitle({ data: { tournamentId: id, title: title ?? tournament.title } });
-        await Promise.all([refresh(), qc.invalidateQueries({ queryKey: ["tournaments"] })]);
+        await saveTitle({ data: { tournamentId: id, title: title ?? tournament.title, ladder: ladder.id } });
+        await Promise.all([refresh(), refreshList()]);
         setTitle(null); toast.success("Title saved");
       } catch (err) { toast.error(errorMessage(err)); }
       finally { setBusy(false); }
@@ -65,20 +66,20 @@ function TournamentEditor({ id }: { id: string }) {
         if (tournament.kit && kit && kit !== tournament.kit && !confirm("Change kit? Automatically registered players and their tournament records will be replaced.")) return;
         setBusy(true);
         try {
-          await saveKit({ data: { tournamentId: id, kit } });
-          await Promise.all([refresh(), qc.invalidateQueries({ queryKey: ["tournaments"] })]);
+          await saveKit({ data: { tournamentId: id, kit, ladder: ladder.id } });
+          await Promise.all([refresh(), refreshList()]);
           toast.success("Tournament kit saved");
         } catch (err) { toast.error(errorMessage(err)); }
         finally { setBusy(false); }
       }}>
         <option value="">Manual registration only</option>
-        {KITS.map((kit) => <option key={kit.id} value={kit.id}>{kit.name}</option>)}
+        {ladder.kits.map((kit) => <option key={kit.id} value={kit.id}>{kit.name}</option>)}
       </select>
       <span className="text-sm text-muted-foreground">{players.length}/10 players</span>
     </div>
     <form className="flex flex-wrap gap-3" onSubmit={async (e) => {
       e.preventDefault(); setBusy(true);
-      try { const result = await addPlayer({ data: { tournamentId: id, username } }); await refresh(); setUsername(""); toast.success(`Registered ${result.username}`); }
+      try { const result = await addPlayer({ data: { tournamentId: id, username, ladder: ladder.id } }); await refresh(); setUsername(""); toast.success(`Registered ${result.username}`); }
       catch (err) { toast.error(errorMessage(err)); }
       finally { setBusy(false); }
     }}>
@@ -93,11 +94,11 @@ function TournamentEditor({ id }: { id: string }) {
         {player.ladder_player_id && <span className="text-xs text-primary">LT3 entry</span>}
         <span className="text-sm text-muted-foreground">ratio {ratio(player) > 0 ? `+${ratio(player)}` : ratio(player)}</span>
         <div className="flex max-w-full flex-wrap items-center gap-2 sm:ml-auto">
-          <RecordEditor player={player} refresh={refresh} />
+          <RecordEditor player={player} refresh={refresh} ladder={ladder} />
           <Button variant="ghost" size="icon" aria-label={`Remove ${player.username} from tournament`} title="Remove player" disabled={busy} onClick={async () => {
             if (!confirm(`Remove ${player.username} from ${tournament.title}?`)) return;
             setBusy(true);
-            try { await removePlayer({ data: { playerId: player.id } }); await refresh(); }
+            try { await removePlayer({ data: { playerId: player.id, ladder: ladder.id } }); await refresh(); }
             catch (err) { toast.error(errorMessage(err)); }
             finally { setBusy(false); }
           }}><Trash2 /></Button>
@@ -108,9 +109,9 @@ function TournamentEditor({ id }: { id: string }) {
   </div>;
 }
 
-export function TournamentManager() {
+export function TournamentManager({ ladder = PVP_LADDER }: { ladder?: LadderConfig }) {
   const qc = useQueryClient();
-  const { data: tournaments = [], isLoading, error } = useQuery(tournamentsQuery);
+  const { data: tournaments = [], isLoading, error } = useQuery(tournamentsQueryOf(ladder));
   const create = useServerFn(createTournament);
   const remove = useServerFn(deleteTournament);
   const [selected, setSelected] = useState<string | null>(null);
@@ -121,7 +122,7 @@ export function TournamentManager() {
     <h2 className="font-display text-xl font-bold">Tournaments</h2>
     <form className="flex flex-wrap gap-3" onSubmit={async (e) => {
       e.preventDefault(); setBusy(true);
-      try { const result = await create({ data: { title: newTitle } }); await qc.invalidateQueries({ queryKey: ["tournaments"] }); setSelected(result.id); setNewTitle(""); toast.success("Tournament created"); }
+      try { const result = await create({ data: { title: newTitle, ladder: ladder.id } }); await qc.invalidateQueries({ queryKey: tournamentsQueryOf(ladder).queryKey }); setSelected(result.id); setNewTitle(""); toast.success("Tournament created"); }
       catch (err) { toast.error(errorMessage(err)); }
       finally { setBusy(false); }
     }}>
@@ -136,12 +137,12 @@ export function TournamentManager() {
         <Button variant="ghost" size="icon" aria-label="Delete selected tournament" title="Delete tournament" disabled={busy} onClick={async () => {
           if (!confirm(`Delete ${active.title} and all its registered players?`)) return;
           setBusy(true);
-          try { await remove({ data: { tournamentId: active.id } }); await qc.invalidateQueries({ queryKey: ["tournaments"] }); qc.removeQueries({ queryKey: ["tournament", active.id] }); setSelected(null); toast.success("Tournament deleted"); }
+          try { await remove({ data: { tournamentId: active.id, ladder: ladder.id } }); await qc.invalidateQueries({ queryKey: tournamentsQueryOf(ladder).queryKey }); qc.removeQueries({ queryKey: tournamentQueryOf(ladder, active.id).queryKey }); setSelected(null); toast.success("Tournament deleted"); }
           catch (err) { toast.error(errorMessage(err)); }
           finally { setBusy(false); }
         }}><Trash2 className="text-destructive" /></Button>
       </div>
-      <TournamentEditor key={active.id} id={active.id} />
+      <TournamentEditor key={`${ladder.id}-${active.id}`} id={active.id} ladder={ladder} />
     </> : <p className="text-sm text-muted-foreground">No tournaments yet.</p>}
   </section>;
 }

@@ -58,7 +58,7 @@ export function UsernameChanges({ active }: { active: boolean }) {
                       : <span className="break-all">{change.new_username}</span>}
                   </div>
                   <p className="mt-1 break-all font-mono text-xs text-muted-foreground">UUID: {change.mc_uuid}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{isSub ? "Subtiers" : change.source_table === "players" ? "Ladder" : "Tournament"} · <time dateTime={change.changed_at}>{new Date(change.changed_at).toLocaleString()}</time></p>
+                  <p className="mt-1 text-xs text-muted-foreground">{change.source_table === "players" ? "Ladder" : change.source_table === "sub_players" ? "Subtiers" : change.source_table === "sub_tournament_players" ? "Subtiers tournament" : "Tournament"} · <time dateTime={change.changed_at}>{new Date(change.changed_at).toLocaleString()}</time></p>
                 </div>
                 <div className="text-right">
                   <p className="font-display text-xl font-bold text-primary">{player ? `${player.points} LP` : "—"}</p>

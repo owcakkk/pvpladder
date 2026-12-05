@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ChevronDown, Lock, Trophy } from "lucide-react";
-import { tournamentsQuery } from "@/lib/tournaments";
+import { tournamentsQueryOf } from "@/lib/tournaments";
 import { subAccessQuery } from "@/lib/ladder";
 import { useLadderConfig } from "@/lib/ladder-context";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,8 @@ export function Header() {
   const navigate = useNavigate();
   const ladder = useLadderConfig();
   const sub = ladder.id === "sub";
-  const { data: tournaments = [] } = useQuery({ ...tournamentsQuery, enabled: ladder.features.tournaments });
+  const { data: access } = useQuery({ ...subAccessQuery, enabled: sub });
+  const { data: tournaments = [] } = useQuery({ ...tournamentsQueryOf(ladder), enabled: ladder.features.tournaments && (!sub || !!access?.allowed) });
   const logo = (
     <>
       <img src={ladder.logo} alt="" className="h-10 w-10 shrink-0 object-contain" />
@@ -68,22 +69,25 @@ export function Header() {
               Tournaments <ChevronDown className="h-3.5 w-3.5" />
             </Button></DropdownMenuTrigger>
             <DropdownMenuContent align="center" className="w-64 bg-panel">
-              <DropdownMenuItem asChild><Link to="/tournaments">All tournaments</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild>{sub ? <Link to="/sub/tournaments">All tournaments</Link> : <Link to="/tournaments">All tournaments</Link>}</DropdownMenuItem>
               <DropdownMenuSeparator />
               {tournaments.length === 0 && (
                 <p className="px-3 py-2 text-xs text-muted-foreground">No tournaments yet</p>
               )}
-              {tournaments.map((t) => (
-                <DropdownMenuItem key={t.id} asChild><Link
-                  key={t.id}
-                  to="/tournaments/$tournamentId"
-                  params={{ tournamentId: t.id }}
-                  className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-row hover:text-foreground"
-                >
+              {tournaments.map((t) => {
+                const className = "flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-row hover:text-foreground";
+                const content = <>
                   <Trophy className="h-3.5 w-3.5 shrink-0 text-primary" />
                   <span className="truncate">{t.title}</span>
-                </Link></DropdownMenuItem>
-              ))}
+                </>;
+                return (
+                  <DropdownMenuItem key={t.id} asChild>
+                    {sub
+                      ? <Link to="/sub/tournaments/$tournamentId" params={{ tournamentId: t.id }} className={className}>{content}</Link>
+                      : <Link to="/tournaments/$tournamentId" params={{ tournamentId: t.id }} className={className}>{content}</Link>}
+                  </DropdownMenuItem>
+                );
+              })}
             </DropdownMenuContent>
           </DropdownMenu>
         )}
