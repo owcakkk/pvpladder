@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { History, KeyRound, Lock, Trash2, Swords, Trophy } from "lucide-react";
+import { History, KeyRound, Lock, Snowflake, Trash2, Swords, Trophy } from "lucide-react";
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
@@ -17,6 +17,7 @@ import {
   addPlayer, lockStaff, removePlayer, resetStaffPassword, setSubLadderLocked, staffStatus, unlockStaff, updateRegion,
 } from "@/lib/staff.functions";
 import { TournamentManager } from "@/components/ladder/TournamentManager";
+import { WinterCupManager } from "@/components/ladder/WinterCupManager";
 import { UsernameChanges } from "@/components/ladder/UsernameChanges";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { REGIONS } from "@/lib/kits";
@@ -236,13 +237,18 @@ function AdminPanel({ ladder }: { ladder: LadderConfig }) {
     <main className="mx-auto mt-6 max-w-6xl">
       {sub && <div className="mb-6"><SubVisibility /></div>}
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList aria-label="Staff panel sections" className="mb-4 grid h-auto min-h-11 w-full grid-cols-3 sm:max-w-xl">
+        <TabsList aria-label="Staff panel sections" className={`mb-4 grid h-auto min-h-11 w-full ${sub ? "grid-cols-3 sm:max-w-xl" : "grid-cols-2 sm:grid-cols-4 sm:max-w-3xl"}`}>
           <TabsTrigger value="tiers" className="h-full gap-2 data-[state=active]:text-primary">
             <Swords className="h-4 w-4" /> Tier Assign
           </TabsTrigger>
           <TabsTrigger value="tournaments" className="h-full gap-2 data-[state=active]:text-primary">
             <Trophy className="h-4 w-4" /> Tournaments
           </TabsTrigger>
+          {!sub && (
+            <TabsTrigger value="wintercup" className="h-full gap-2 whitespace-normal text-center data-[state=active]:text-primary">
+              <Snowflake className="h-4 w-4" /> Winter Cup
+            </TabsTrigger>
+          )}
           <TabsTrigger value="usernames" className="h-full gap-2 whitespace-normal text-center data-[state=active]:text-primary">
             <History className="hidden h-4 w-4 shrink-0 sm:block" /> Username Changes
           </TabsTrigger>
@@ -253,6 +259,11 @@ function AdminPanel({ ladder }: { ladder: LadderConfig }) {
         <TabsContent value="tournaments" forceMount className="data-[state=inactive]:hidden">
           <TournamentManager ladder={ladder} />
         </TabsContent>
+        {!sub && (
+          <TabsContent value="wintercup" forceMount className="data-[state=inactive]:hidden">
+            <WinterCupManager />
+          </TabsContent>
+        )}
         <TabsContent value="usernames" forceMount className="data-[state=inactive]:hidden">
           <UsernameChanges active={tab === "usernames"} />
         </TabsContent>
