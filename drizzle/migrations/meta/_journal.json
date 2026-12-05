@@ -78,6 +78,13 @@
       "when": 1796245862047,
       "tag": "0010_subtier_username_history",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796332262047,
+      "tag": "0011_subtier_tournaments",
+      "breakpoints": true
     }
   ]
 }
