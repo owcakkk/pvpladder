@@ -13,7 +13,7 @@ describe("ladder configuration", () => {
     expect(PVP_LADDER.kits).toBe(KITS);
     expect(PVP_LADDER.basePath).toBe("");
     expect(Object.values(PVP_LADDER.features).every(Boolean)).toBe(true);
-    expect(SUB_LADDER.features).toMatchObject({ profiles: true, compare: true, stats: true, recentResults: true, rankArrows: true, staff: true });
+    expect(SUB_LADDER.features).toMatchObject({ profiles: true, compare: true, stats: true, tournaments: true, recentResults: true, rankArrows: true, staff: true });
   });
   it("lists the Subtiers kits in the requested order", () => {
     expect(SUB_KITS.map((k) => k.name)).toEqual([
@@ -34,6 +34,8 @@ describe("ladder configuration", () => {
     expect(router.matchRoutes("/sub/rankings/speed").at(-1)?.params).toMatchObject({ kit: "speed" });
     expect(router.matchRoutes("/sub/compare").at(-1)?.routeId).toBe("/sub/compare");
     expect(router.matchRoutes("/sub/stats").at(-1)?.routeId).toBe("/sub/stats");
+    expect(router.matchRoutes("/sub/tournaments").at(-1)?.routeId).toBe("/sub/tournaments/");
+    expect(router.matchRoutes("/sub/tournaments/abc").at(-1)?.params).toMatchObject({ tournamentId: "abc" });
   });
   it("keeps Subtiers locked unless the setting says false", () => {
     expect(isSubLadderLocked(undefined)).toBe(true);
@@ -48,8 +50,8 @@ describe("ladder configuration", () => {
     expect(ladderIdOf("anything")).toBe("pvp");
     expect(ladderKits("sub")).toBe(SUB_KITS);
     expect(ladderKits("pvp")).toBe(KITS);
-    expect(ladderTables("pvp")).toEqual({ players: "players", tiers: "player_tiers", history: "tier_history", snapshots: "rank_snapshots" });
-    expect(ladderTables("sub")).toEqual({ players: "sub_players", tiers: "sub_player_tiers", history: "sub_tier_history", snapshots: "sub_rank_snapshots" });
+    expect(ladderTables("pvp")).toEqual({ players: "players", tiers: "player_tiers", history: "tier_history", snapshots: "rank_snapshots", tournaments: "tournaments", tournamentPlayers: "tournament_players" });
+    expect(ladderTables("sub")).toEqual({ players: "sub_players", tiers: "sub_player_tiers", history: "sub_tier_history", snapshots: "sub_rank_snapshots", tournaments: "sub_tournaments", tournamentPlayers: "sub_tournament_players" });
   });
   it("gives each ladder its own brand mark", () => {
     expect(PVP_LADDER.logo).toBe(pvpLogo.url);

@@ -21,6 +21,7 @@ describe("username history identity", () => {
     expect(ladderOfUsernameChange(sub)).toBe("sub");
     expect(ladderOfUsernameChange(change)).toBe("pvp");
     expect(ladderOfUsernameChange({ source_table: "tournament_players" })).toBe("pvp");
+    expect(ladderOfUsernameChange({ source_table: "sub_tournament_players" })).toBe("sub");
     expect(playerForUsernameChange(sub, [{ ...player, id: "duplicate" }, player])).toBe(player);
   });
 });

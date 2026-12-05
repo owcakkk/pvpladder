@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { ratio, sortByRatio, tournamentQuery, tournamentsQuery, type TournamentPlayer } from "@/lib/tournaments";
+import { SUB_LADDER, PVP_LADDER } from "@/lib/ladders";
+import { ratio, sortByRatio, tournamentQuery, tournamentQueryOf, tournamentsQuery, tournamentsQueryOf, type TournamentPlayer } from "@/lib/tournaments";
 import { supabase } from "@/integrations/supabase/client";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: vi.fn() } }));
@@ -54,5 +55,12 @@ describe("tournament standings", () => {
   it("breaks ratio ties by wins", () => {
     const standings = sortByRatio([p("fewer", 4, 2), p("more", 6, 4)]);
     expect(standings[0]?.username).toBe("more");
+  });
+
+  it("keeps Subtiers tournaments on their own cache keys and PvP on the original ones", () => {
+    expect(tournamentsQueryOf(PVP_LADDER)).toBe(tournamentsQuery);
+    expect(tournamentsQueryOf(SUB_LADDER).queryKey).toEqual(["tournaments", "sub"]);
+    expect(tournamentQueryOf(SUB_LADDER, "abc").queryKey).toEqual(["tournament", "sub", "abc"]);
+    expect(tournamentQueryOf(PVP_LADDER, "abc").queryKey).toEqual(["tournament", "abc"]);
   });
 });
