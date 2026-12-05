@@ -71,6 +71,13 @@
       "when": 1796159462047,
       "tag": "0009_fix_first_admin_and_tier_history_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796245862047,
+      "tag": "0010_subtier_username_history",
+      "breakpoints": true
     }
   ]
 }
