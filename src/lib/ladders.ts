@@ -56,7 +56,7 @@ export const SUB_LADDER: LadderConfig = {
   logo: subLogo.url,
   kits: SUB_KITS,
   basePath: "/sub",
-  features: { profiles: true, compare: false, stats: false, tournaments: false, staff: true, rankArrows: true, recentResults: true },
+  features: { profiles: true, compare: true, stats: true, tournaments: false, staff: true, rankArrows: true, recentResults: true },
 };
 
 // The Subtiers ladder is locked (staff only) unless the setting says "false" explicitly.

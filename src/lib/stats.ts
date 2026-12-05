@@ -1,5 +1,5 @@
 import type { LadderPlayer } from "./ladder-build";
-import { KITS, TIERS } from "./kits";
+import { KITS, TIERS, type Kit } from "./kits";
 
 export type TierDistribution = {
   byKit: Record<string, Record<string, number>>; // kit -> tier -> players
@@ -8,11 +8,11 @@ export type TierDistribution = {
 };
 
 // How many players hold each tier in each kit.
-export function tierDistribution(players: LadderPlayer[]): TierDistribution {
+export function tierDistribution(players: LadderPlayer[], kits: ReadonlyArray<Pick<Kit, "id">> = KITS): TierDistribution {
   const byKit: TierDistribution["byKit"] = {};
   const kitTotals: TierDistribution["kitTotals"] = {};
   const tierTotals: TierDistribution["tierTotals"] = Object.fromEntries(TIERS.map((t) => [t, 0]));
-  for (const kit of KITS) {
+  for (const kit of kits) {
     const counts: Record<string, number> = Object.fromEntries(TIERS.map((t) => [t, 0]));
     for (const p of players) {
       const tier = p.tiers[kit.id];
