@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ChevronDown, Lock, Trophy } from "lucide-react";
+import { ChevronDown, Lock, Snowflake, Trophy } from "lucide-react";
 import { tournamentsQueryOf } from "@/lib/tournaments";
 import { subAccessQuery } from "@/lib/ladder";
 import { useLadderConfig } from "@/lib/ladder-context";
@@ -63,6 +63,11 @@ export function Header() {
         <LadderSwitch />
       </div>
       <nav className="order-3 flex w-full items-center justify-center gap-6 text-sm md:order-none md:w-auto">
+        {!sub && (
+          <Link to="/winter-cup" className="winter-tab text-sm">
+            <Snowflake className="h-4 w-4" aria-hidden /><span className="winter-tab-text">Winter Cup 2026</span>
+          </Link>
+        )}
         {sub
           ? <Link to="/sub" className={link} activeProps={{ className: "text-foreground" }}>Rankings</Link>
           : <Link to="/" className={link} activeProps={{ className: "text-foreground" }}>Rankings</Link>}
